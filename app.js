@@ -695,7 +695,8 @@ function finish(){
     dailyNote+
     '<p class="hint">أجبت صح على '+g.correct+' من '+total+' ('+acc+'%)'+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
   if(g.ch){
-    h+='<div id="compare"></div>';
+    h+='<div id="compare"></div>'+
+       '<button class="btn" id="revenge">⚔️ ردّ التحدي على '+esc(g.ch.n||'متحديك')+'</button><div style="height:9px"></div>';
   }
   h+='<button class="btn" id="share">📩 تحدّي صديقك بالجولة دي</button><div style="height:9px"></div>'+
      '<a class="btn vio" id="wa" target="_blank" rel="noopener" style="text-decoration:none">🟢 شارك النتيجة على واتساب</a><div style="height:9px"></div>'+
@@ -708,6 +709,18 @@ function finish(){
   app.innerHTML=h;
   if(g.ch)renderCompare(g);
   document.getElementById('share').onclick=function(){shareChallenge(g.score,g.mode==='daily'?'daily':'quick',g)};
+  var rvb=document.getElementById('revenge');
+  if(rvb)rvb.onclick=function(){
+    bumpShare();
+    var name=store.get('name','')||prompt('اكتب اسمك عشان يظهر في التحدي:')||'متحدٍ مجهول';
+    store.set('name',name);
+    var payload={s:Date.now(),c:g.cat,sc:g.score,n:name};
+    var url=location.origin+location.pathname+'#u='+b64enc(payload);
+    var txt='⚔️ يا '+(g.ch.n||'صاحبي')+'، رديت على تحديك وجبت '+g.score+' نقطة في "'+g.cat+'"!\nدلوقتي دورك ترد عليا.. تقدر تكسبني؟ 😏\n'+url;
+    if(navigator.share){navigator.share({title:'رد التحدي',text:txt,url:url}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('اتنسخ رد التحدي! ابعته لـ '+(g.ch.n||'متحديك')+' 📋')},function(){prompt('انسخ الرابط:',url)})}
+    else prompt('انسخ الرابط:',url);
+  };
   var waTxt='🏆 سجلت '+g.score+' نقطة في تحدي المعلومات! تقدر تتفوق عليا؟ '+location.origin+location.pathname;
   document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(waTxt);
   document.getElementById('imgShare').onclick=function(){SFX.click();shareResultImage(g,gr,total,acc)};
