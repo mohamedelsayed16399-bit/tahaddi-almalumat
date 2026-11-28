@@ -170,9 +170,19 @@ function qotdHtml(){
     }
     h+='<button class="'+cls+'" data-o="'+esc(o)+'"'+(answered?' disabled':'')+'>'+esc(o)+'</button>';
   });
-  if(answered)h+='<div class="hint" style="margin-top:8px">'+(st.ok?'✅ إجابة صحيحة! ارجع بكرة لسؤال جديد':'❌ الإجابة الصحيحة هي: '+esc(q.item.a)+' • سؤال جديد بكرة')+'</div>';
+  if(answered)h+='<div class="hint" style="margin-top:8px">'+(st.ok?'✅ إجابة صحيحة! ارجع بكرة لسؤال جديد':'❌ الإجابة الصحيحة هي: '+esc(q.item.a)+' • سؤال جديد بكرة')+'</div><button class="btn sm" id="qotdShare" style="margin-top:10px">📣 شارك نتيجتك في سؤال اليوم</button>';
   h+='</div>';
   return h;
+}
+function shareQotd(){
+  SFX.click();
+  var st=store.get('qotd',{date:'',ok:false,streak:0});
+  if(st.date!==todayStr())return;
+  var txt=(st.ok?'✅ جاوبت سؤال اليوم صح':'❌ سؤال اليوم كان صعب عليا')+' في تحدي المعلومات!'+(st.streak>=2?' سلسلتي 🔥 '+N(st.streak)+' يوم.':'')+' نفس السؤال مستنيك — تقدر تجاوب صح؟';
+  var url=location.origin+location.pathname;
+  if(navigator.share){navigator.share({title:'سؤال اليوم',text:txt,url:url}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt+' '+url).then(function(){toast('✅ اتنسخ! ابعته لأصحابك')})}
+  bumpShare();
 }
 function bindQotd(){
   document.querySelectorAll('.qotd-opt').forEach(function(b){
@@ -191,6 +201,7 @@ function bindQotd(){
       setTimeout(function(){var c=document.querySelector('.qotd');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},60);
     };
   });
+  var sh=document.getElementById('qotdShare');if(sh)sh.onclick=shareQotd;
 }
 
 /* ===== مهام اليوم ===== */
