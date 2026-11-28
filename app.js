@@ -322,6 +322,7 @@ function finish(){
   }
   h+='<button class="btn" id="share">📩 تحدّي صديقك بالجولة دي</button><div style="height:9px"></div>'+
      '<a class="btn vio" id="wa" target="_blank" rel="noopener" style="text-decoration:none">🟢 شارك النتيجة على واتساب</a><div style="height:9px"></div>'+
+     '<button class="btn ghost" id="imgShare">🖼️ حمّل النتيجة كصورة</button><div style="height:9px"></div>'+
      '<button class="btn vio" id="again">🔁 العب تاني</button><div style="height:9px"></div>'+
      '<button class="btn ghost" id="save">👑 سجّل في لوحة المتصدرين</button><div style="height:9px"></div>'+
      '<button class="btn ghost" id="hm">🏠 الرئيسية</button>'+
@@ -331,6 +332,7 @@ function finish(){
   document.getElementById('share').onclick=function(){shareChallenge(g.score,g.mode==='daily'?'daily':'quick',g)};
   var waTxt='🏆 سجلت '+g.score+' نقطة في تحدي المعلومات! تقدر تتفوق عليا؟ '+location.origin+location.pathname;
   document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(waTxt);
+  document.getElementById('imgShare').onclick=function(){SFX.click();shareResultImage(g,gr,total,acc)};
   document.getElementById('again').onclick=function(){SFX.click();home()};
   document.getElementById('hm').onclick=home;
   document.getElementById('save').onclick=function(){saveScore(g)};
@@ -419,4 +421,61 @@ function checkChallengeHash(){
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstall=e;var b=document.getElementById('installBtn');if(b)b.style.display='block'});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 if(!checkChallengeHash())home();
+/* ===== بطاقة نتيجة كصورة ===== */
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function shareResultImage(g,gr,total,acc){
+  var W=900,H=1200;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var ctx=cv.getContext('2d');
+  var grd=ctx.createLinearGradient(0,0,W,H);
+  grd.addColorStop(0,'#1b1145');grd.addColorStop(.6,'#2a1a5e');grd.addColorStop(1,'#120a30');
+  ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+  /* توهج ذهبي */
+  var glow=ctx.createRadialGradient(W/2,300,50,W/2,300,420);
+  glow.addColorStop(0,'rgba(255,201,60,.35)');glow.addColorStop(1,'rgba(255,201,60,0)');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,800);
+  ctx.textAlign='center';ctx.direction='rtl';
+  /* الكأس */
+  ctx.font='150px serif';ctx.fillText('🏆',W/2,290);
+  /* العنوان */
+  ctx.fillStyle='#ffc93c';ctx.font='bold 64px system-ui,Segoe UI,Arial';
+  ctx.fillText('تحدي المعلومات',W/2,420);
+  /* النقاط */
+  ctx.fillStyle='#ffffff';ctx.font='bold 190px system-ui,Segoe UI,Arial';
+  ctx.fillText(String(g.score),W/2,640);
+  ctx.fillStyle='#b8aee0';ctx.font='34px system-ui,Segoe UI,Arial';
+  ctx.fillText('نقطة',W/2,700);
+  /* التقييم — حجم تلقائي حسب العرض */
+  ctx.fillStyle='#ffffff';
+  var msg=gr.g+' '+gr.m, fs=46;
+  do{ctx.font='bold '+fs+'px system-ui,Segoe UI,Arial';fs-=2}while(ctx.measureText(msg).width>W-120&&fs>22);
+  ctx.fillText(msg,W/2,800);
+  /* شريط الإحصائيات */
+  ctx.fillStyle='rgba(255,255,255,.08)';
+  roundRect(ctx,110,860,W-220,150,28);ctx.fill();
+  ctx.fillStyle='#ffc93c';ctx.font='bold 52px system-ui,Segoe UI,Arial';
+  ctx.fillText(g.correct+' / '+total,W/2-160,955);
+  ctx.fillText(acc+'%',W/2+160,955);
+  ctx.fillStyle='#b8aee0';ctx.font='28px system-ui,Segoe UI,Arial';
+  ctx.fillText('إجابة صحيحة',W/2-160,995);
+  ctx.fillText('نسبة الإصابة',W/2+160,995);
+  /* الرابط */
+  ctx.fillStyle='#8f83c0';ctx.font='30px system-ui,Segoe UI,Arial';
+  ctx.direction='ltr';
+  ctx.fillText(location.host+location.pathname,W/2,1120);
+  cv.toBlob(function(blob){
+    if(!blob){toast('تعذر إنشاء الصورة');return}
+    var file=new File([blob],'tahaddi-result.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'نتيجتي في تحدي المعلومات'}).catch(function(){});
+    }else{
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download='tahaddi-result.png';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+      toast('✅ نزلت الصورة — شاركها مع أصحابك');
+    }
+  },'image/png');
+}
 })();
+
