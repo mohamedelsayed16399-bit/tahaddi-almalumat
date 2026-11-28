@@ -164,3 +164,9 @@ html.light .welc{background:linear-gradient(160deg,#fff6d9,var(--card2))}
 
 /* الجولة 33: تباين الوضع الفاتح */
 html.light .lvlup{color:#8a5c00;background:linear-gradient(90deg,#ffd16640,#ffd16618)}
+
+/* الجولة 41: تحسينات شاشة المقارنة */
+.vs .p.win .sc{color:var(--ok)}
+.vs .p.win .av{transform:scale(1.15)}
+.winban.pop{animation:popin .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes popin{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}

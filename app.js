@@ -369,13 +369,16 @@ function pvpResult(g){
   app.innerHTML='<div class="scr center"><div class="grade">'+(win===0?'🤝':'🏆')+'</div>'+
   '<h2 class="title" style="font-size:28px">'+(win===0?'تعادل!':'اللاعب '+win+' هو الكسبان!')+'</h2>'+
   '<div class="vs">'+
-   '<div class="p"><div class="av">🧑</div><div class="nm">اللاعب 1</div><div class="sc">'+p1.score+'</div><small style="color:var(--mut)">'+p1.correct+'/5 صح</small></div>'+
+   '<div class="p'+(win===1?' win':'')+'"><div class="av">🧑</div><div class="nm">اللاعب 1</div><div class="sc" id="pv1sc">0</div><small style="color:var(--mut)">'+p1.correct+'/5 صح</small></div>'+
    '<div class="x">VS</div>'+
-   '<div class="p"><div class="av">🦸</div><div class="nm">اللاعب 2</div><div class="sc">'+p2.score+'</div><small style="color:var(--mut)">'+p2.correct+'/5 صح</small></div>'+
+   '<div class="p'+(win===2?' win':'')+'"><div class="av">🦸</div><div class="nm">اللاعب 2</div><div class="sc" id="pv2sc">0</div><small style="color:var(--mut)">'+p2.correct+'/5 صح</small></div>'+
   '</div>'+
+  (win===0?'':'<div class="hint" style="text-align:center">الفرق: '+Math.abs(p1.score-p2.score)+' نقطة</div>')+
   '<div style="height:16px"></div>'+
   '<button class="btn" id="pvAgain">🔁 جولة تانية</button><div style="height:9px"></div>'+
   '<button class="btn ghost" id="pvHome">🏠 الرئيسية</button></div>';
+  countUp(document.getElementById('pv1sc'),p1.score);
+  countUp(document.getElementById('pv2sc'),p2.score);
   document.getElementById('pvAgain').onclick=function(){SFX.click();startPvp()};
   document.getElementById('pvHome').onclick=home;
 }
@@ -771,16 +774,30 @@ function finish(){
   var wrb=document.getElementById('wr');if(wrb)wrb.onclick=function(){SFX.click();startReview()};
 }
 
+/* عدّاد تصاعدي متحرك للأرقام */
+function countUp(el,to,dur){
+  if(!el)return;var t0=null;dur=dur||900;
+  function step(ts){
+    if(!t0)t0=ts;
+    var p=Math.min(1,(ts-t0)/dur);
+    el.textContent=Math.round(to*(1-Math.pow(1-p,3)));
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
 function renderCompare(g){
   var myName=store.get('name','أنا');
   var myAv=store.get('avatar','🧑');
   var win=g.score>g.ch.sc,draw=g.score===g.ch.sc;
   document.getElementById('compare').innerHTML=
-  '<div class="winban '+(draw?'d':(win?'w':'l'))+'">'+(draw?'🤝 تعادل!':(win?'🎉 كسبت التحدي!':'😤 صاحبك كسبك... ردّ عليه!'))+'</div>'+
-  '<div class="vs"><div class="p"><div class="av">'+myAv+'</div><div class="nm">'+esc(myName)+'</div><div class="sc">'+g.score+'</div></div>'+
+  '<div class="winban pop '+(draw?'d':(win?'w':'l'))+'">'+(draw?'🤝 تعادل!':(win?'🎉 كسبت التحدي!':'😤 صاحبك كسبك... ردّ عليه!'))+'</div>'+
+  '<div class="vs"><div class="p'+(win?' win':'')+'"><div class="av">'+myAv+'</div><div class="nm">'+esc(myName)+'</div><div class="sc" id="vsMy">0</div></div>'+
   '<div class="x">VS</div>'+
-  '<div class="p"><div class="av">🦸</div><div class="nm">'+esc(g.ch.n||'متحديك')+'</div><div class="sc">'+g.ch.sc+'</div></div></div>';
+  '<div class="p'+(draw?'':(win?'':' win'))+'"><div class="av">🦸</div><div class="nm">'+esc(g.ch.n||'متحديك')+'</div><div class="sc" id="vsCh">0</div></div></div>'+
+  (draw?'':'<div class="hint" style="text-align:center">الفرق: '+Math.abs(g.score-g.ch.sc)+' نقطة</div>');
   confetti(win?60:15);
+  countUp(document.getElementById('vsMy'),g.score);
+  countUp(document.getElementById('vsCh'),g.ch.sc);
 }
 
 /* ===== لوحة المتصدرين ===== */
