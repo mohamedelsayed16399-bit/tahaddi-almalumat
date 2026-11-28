@@ -212,6 +212,7 @@ function home(){
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
       '<div class="stat"><b>'+(st.total?Math.round(st.correct/st.total*100):0)+'٪</b><small>نسبة الإصابة</small></div>'+
     '</div>'+
+    (store.get('welcomed',false)?'':'<div class="card welc"><b>👋 أهلا بيك في تحدي المعلومات!</b><p class="hint" style="margin:8px 0 10px">جاوب صح واكسب نقاط، حافظ على سلسلتك اليومية 🔥، وتحدّى أصحابك برابط من غير ما يحمّلوا حاجة. اللعبة كلها مجانية وبتشتغل من غير نت بعد أول تحميل.</p><button class="btn sm" id="welcGo">يلا نلعب 🔥</button></div>')+
     qotdHtml()+
     tasksHtml()+
     '<div class="modes">'+
@@ -274,6 +275,7 @@ function home(){
   };
   document.getElementById('muteBtn').onclick=function(){muted=!muted;store.set('mute',muted);home()};
   document.getElementById('themeBtn').onclick=function(){light=!light;store.set('light',light);document.documentElement.classList.toggle('light',light);this.textContent=light?'🌙':'☀️'};
+  var wg=document.getElementById('welcGo');if(wg)wg.onclick=function(){SFX.click();store.set('welcomed',true);home()};
   var ib=document.getElementById('installBtn');
   if(window.__deferredInstall){ib.style.display='block';ib.onclick=function(){window.__deferredInstall.prompt();window.__deferredInstall=null;ib.style.display='none'}}
 }

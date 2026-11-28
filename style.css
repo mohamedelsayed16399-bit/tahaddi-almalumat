@@ -157,3 +157,7 @@ html.light .avpick{background:#4336a512}
 .avpick.sel{border-color:var(--gold);background:#ffc93c22}
 .in{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#ffffff0d;color:var(--tx);text-align:center}
 .in:focus{outline:2px solid var(--gold)}
+/* الجولة 31: بطاقة الترحيب */
+.welc{border-color:#ffc93c55;background:linear-gradient(160deg,#2b2370,var(--card2))}
+html.light .welc{background:linear-gradient(160deg,#fff6d9,var(--card2))}
+.welc .btn{width:auto;margin:0 auto}
