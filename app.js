@@ -667,8 +667,10 @@ function finish(){
   if(tp.date!==todayStr())tp={date:todayStr(),pts:0};
   tp.pts=(tp.pts||0)+g.score;store.set('today',tp);
   /* أفضل نتيجة لكل فئة */
+  var catRecord=false;
   if((g.mode==='quick'||g.mode==='friends')&&g.cat&&g.cat!=='الكل'&&g.cat!=='رياضيات'){
     var bc=store.get('bestCat',{});
+    if(bc[g.cat]&&g.score>bc[g.cat])catRecord=true;
     if(!bc[g.cat]||g.score>bc[g.cat]){bc[g.cat]=g.score;store.set('bestCat',bc)}
   }
   /* سجل الأسئلة المخطوء فيها: الصح يشيلها والغلط يضيفها */
@@ -721,6 +723,7 @@ function finish(){
     '<div class="resmsg">'+gr.m+'</div>'+
     '<div class="stars">'+starsHtml+'</div>'+
     (isBest?'<p class="dailylock">🎉 رقم قياسي جديد ليك!</p>':'')+
+    (catRecord?'<p class="dailylock">🏅 أعلى نتيجة ليك في "'+esc(g.cat)+'" لحد دلوقتي!</p>':'')+
     lvlUps.map(function(u){return '<p class="lvlup">⬆️ مستواك في "'+esc(u.c)+'" اترقى لـ '+u.m.e+' '+u.m.n+'!</p>'}).join('')+
     dailyNote+
     '<p class="hint">أجبت صح على '+g.correct+' من '+total+' ('+acc+'%)'+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
@@ -807,6 +810,11 @@ function statsScreen(){
     }).join('');
     h+='<div class="card"><b>📈 تطورك في آخر '+hist.length+' جولة</b><div class="hchart">'+bars+'</div><div class="hint" style="text-align:center">الأحدث على الشمال • مرّر على أي عمود لنتيجته</div></div>';
   }
+  var weak=null;
+  cats.forEach(function(c){var v=cs[c];if(v.t>=5){var p=v.c/v.t;if(!weak||p<weak.pr)weak={c:c,pr:p,p:Math.round(p*100)}}});
+  if(weak&&weak.p<80){
+    h+='<div class="card" style="text-align:center"><b>🎯 نقطة ضعفك دلوقتي: '+esc(weak.c)+' ('+weak.p+'٪)</b><div class="hint">شوية تدريب وهتتقنها إن شاء الله</div><button class="btn" id="trainWeak">💪 تدرّب على '+esc(weak.c)+'</button></div>';
+  }
   if(!cats.length){
     h+='<div class="card" style="text-align:center"><p class="hint">العب أول جولة وهتظهر هنا قوتك في كل فئة 💪</p></div>';
   }else{
@@ -823,6 +831,8 @@ function statsScreen(){
   h+='</div>';
   app.innerHTML=h;
   document.getElementById('bk').onclick=home;
+  var tw=document.getElementById('trainWeak');
+  if(tw)tw.onclick=function(){SFX.click();startGame({mode:'zen',cat:weak.c,n:10})};
 }
 
 var AVATARS=['🧑','👦','👧','🧔','👩','🧕','👱','🧓','😎','🤓','🦸','🥷','🧙','👑','🐺','🦊'];
