@@ -11,7 +11,8 @@ var store={
 };
 
 /* ===== الصوت ===== */
-var AC=null,muted=store.get('mute',false);
+var AC=null,muted=store.get('mute',false),light=store.get('light',false);
+document.documentElement.classList.toggle('light',light);
 function beep(f,t,delay,type,g){
   if(muted)return;
   try{
@@ -195,6 +196,7 @@ function home(){
   app.innerHTML=
   '<div class="scr center">'+
     '<button class="iconbtn" id="muteBtn">'+(muted?'🔇':'🔊')+'</button>'+
+    '<button class="iconbtn" id="themeBtn" style="left:58px">'+(light?'🌙':'☀️')+'</button>'+
     '<div style="height:26px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
@@ -263,6 +265,7 @@ function home(){
     else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('✅ اتنسخ! ابعته لأصحابك')})}
   };
   document.getElementById('muteBtn').onclick=function(){muted=!muted;store.set('mute',muted);home()};
+  document.getElementById('themeBtn').onclick=function(){light=!light;store.set('light',light);document.documentElement.classList.toggle('light',light);this.textContent=light?'🌙':'☀️'};
   var ib=document.getElementById('installBtn');
   if(window.__deferredInstall){ib.style.display='block';ib.onclick=function(){window.__deferredInstall.prompt();window.__deferredInstall=null;ib.style.display='none'}}
 }

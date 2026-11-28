@@ -139,3 +139,11 @@ input.nm:focus{outline:none;border-color:var(--gold)}
 .task{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
 .task .tick{font-size:15px}
 .task .tn.done{text-decoration:line-through;opacity:.6}
+/* الجولة 24: الوضع الفاتح */
+html.light{--bg:#f4f1ff;--bg2:#e8e3ff;--card:#ffffff;--card2:#efeaff;--line:#46379a26;--tx:#241f4d;--mu:#6059a0}
+html.light body{background:radial-gradient(1200px 800px at 80% -10%,#d6ccff 0%,var(--bg) 55%) fixed,var(--bg)}
+html.light #bgfx{opacity:.2}
+html.light .card,html.light .mode,html.light .cat{box-shadow:0 10px 26px #3f34a21c}
+html.light .stat,html.light .btn.ghost,html.light .pill,html.light .topbar .back,html.light .iconbtn{background:#4336a512}
+html.light .dots i{background:#4336a526}
+html.light .ans{border-color:var(--line)}
