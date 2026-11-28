@@ -85,6 +85,7 @@ function home(){
       '<button class="mode" data-m="quick"><b>⚡</b><h3>تحدي سريع</h3><p>أسئلة بفئة وعدد تختارهما والوقت يجري</p></button>'+
       '<button class="mode" data-m="daily"><b>📅</b><h3>التحدي اليومي</h3><p>نفس الأسئلة للجميع اليوم'+(streak?' • سلسلتك: '+streak+' 🔥':'')+'</p>'+(streak?'<span class="flame">🔥 '+streak+'</span>':'')+'</button>'+
       '<button class="mode" data-m="marathon"><b>🏃</b><h3>الماراثون</h3><p>أسئلة لا تنتهي... عندك 3 قلوب فقط</p></button>'+
+      '<button class="mode" data-m="blitz"><b>⚡</b><h3>بليتز ٦٠ ثانية</h3><p>دقيقة واحدة: جاوب على أكبر عدد ممكن</p></button>'+
       '<button class="mode" data-m="friends"><b>📩</b><h3>تحدي الأصدقاء</h3><p>العب جولة وابعت رابطها لمن تتحداه</p></button>'+
     '</div>'+
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
@@ -99,6 +100,7 @@ function home(){
       if(m==='quick')pickCat('quick');
       else if(m==='daily')startDaily();
       else if(m==='marathon')startGame({mode:'marathon',cat:'الكل'});
+      else if(m==='blitz')startGame({mode:'blitz',cat:'الكل'});
       else if(m==='friends')pickCat('friends');
     };
   });
@@ -147,8 +149,8 @@ function startGame(opt){
   var qs;
   if(opt.qs)qs=opt.qs;
   else if(opt.mode==='daily')qs=E.pickDaily(todayStr(),10);
-  else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:(opt.n||10),seed);
-  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon')};
+  else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:opt.mode==='blitz'?60:(opt.n||10),seed);
+  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
   nextQ();
 }
 
@@ -178,10 +180,12 @@ function nextQ(){
 
 function renderQ(){
   var item=G.qs[G.i];
-  var total=G.mode==='marathon'?'∞':G.qs.length;
-  var TIME=15;
+  var total=(G.mode==='marathon'||G.mode==='blitz')?'∞':G.qs.length;
+  var TIME=G.mode==='blitz'?Math.max(0,(G.deadline-Date.now())/1000):15;
   var dots='';
-  if(G.mode!=='marathon'){
+  if(G.mode==='blitz'){
+    dots='<span class="pill lives">✅ '+G.correct+'</span>';
+  }else if(G.mode!=='marathon'){
     for(var i=0;i<G.qs.length;i++){
       var cls=i<G.i?(G.answers[i]&&G.answers[i].ok?'done':'bad'):(i===G.i?'cur':'');
       dots+='<i class="'+cls+'"></i>';
@@ -193,7 +197,7 @@ function renderQ(){
   app.innerHTML=
   '<div class="scr qwrap">'+
     '<div class="topbar"><button class="back" id="quit">✕</button>'+
-    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':meta.e+' '+esc(item.c))+'</div>'+
+    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':meta.e+' '+esc(item.c))+'</div>'+
     '<span class="pill gold">⭐ '+G.score+'</span></div>'+
     '<div class="qmeta"><div class="dots">'+dots+'</div>'+
     '<span class="pill" style="font-size:11px">'+(item.l===1?'سهل':item.l===2?'متوسط':'صعب')+'</span>'+
@@ -223,8 +227,8 @@ function renderQ(){
   var ring=document.getElementById('ring'),tnum=document.getElementById('tnum'),tmr=document.getElementById('tmr');
   var iv=setInterval(function(){
     left=TIME-(Date.now()-t0)/1000;
-    if(left<=0){clearInterval(iv);if(!answered)timeout();return}
-    var frac=left/TIME;
+    if(left<=0){clearInterval(iv);if(G.mode==='blitz'){finish();return}if(!answered)timeout();return}
+    var frac=left/(G.mode==='blitz'?60:TIME);
     ring.setAttribute('stroke-dashoffset',String(150.8*(1-frac)));
     ring.setAttribute('stroke',frac<0.33?'#fb5f7a':'#ffc93c');
     var s=Math.ceil(left);
@@ -279,7 +283,7 @@ function gradeFor(ratio){
 }
 function finish(){
   var g=G;G=null;
-  var total=g.mode==='marathon'?g.correct+g.wrong:g.qs.length;
+  var total=(g.mode==='marathon'||g.mode==='blitz')?g.correct+g.wrong:g.qs.length;
   var ratio=total?g.correct/total:0;
   var gr=gradeFor(ratio);
   var stars=ratio>=0.9?3:(ratio>=0.6?2:(ratio>=0.3?1:0));
