@@ -958,6 +958,8 @@ function shareResultImage(g,gr,total,acc){
   var msg=gr.g+' '+gr.m, fs=46;
   do{ctx.font='bold '+fs+'px system-ui,Segoe UI,Arial';fs-=2}while(ctx.measureText(msg).width>W-120&&fs>22);
   ctx.fillText(msg,W/2,800);
+  /* أطول سلسلة إن وُجدت */
+  if((g.maxStreak||0)>=3){ctx.fillStyle='#ffc93c';ctx.font='bold 34px system-ui,Segoe UI,Arial';ctx.fillText('🔗 أطول سلسلة: '+g.maxStreak+' إجابات ورا بعض',W/2,845)}
   /* شريط الإحصائيات */
   ctx.fillStyle='rgba(255,255,255,.08)';
   roundRect(ctx,110,860,W-220,150,28);ctx.fill();
