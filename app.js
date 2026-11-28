@@ -229,6 +229,7 @@ function home(){
     '<button class="btn ghost" id="archBtn" style="margin-top:10px">🗓️ أرشيف التحدي اليومي</button>'+
     '<button class="btn ghost" id="warchBtn" style="margin-top:10px">🌍 أرشيف الأسبوعي</button>'+
     '<button class="btn ghost" id="badgeBtn" style="margin-top:10px">🏅 أوسمتي</button>'+
+    '<button class="btn ghost" id="meBtn" style="margin-top:10px">😀 شخصيتك: '+store.get('avatar','🧑')+' '+esc(store.get('name','زائر'))+'</button>'+
     (store.get('wrongs',[]).length?'<button class="btn ghost" id="wrongBtn" style="margin-top:10px">📝 راجع أخطاءك ('+store.get('wrongs',[]).length+')</button>':'')+
     '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
     '<button class="btn ghost install" id="installBtn" style="margin-top:10px">📲 ثبّت اللعبة على هاتفك</button>'+
@@ -255,6 +256,7 @@ function home(){
   document.getElementById('archBtn').onclick=function(){SFX.click();dailyArchive()};
   document.getElementById('warchBtn').onclick=function(){SFX.click();weeklyArchive()};
   document.getElementById('badgeBtn').onclick=function(){SFX.click();badgesScreen()};
+  document.getElementById('meBtn').onclick=function(){SFX.click();meScreen()};
   var wb=document.getElementById('wrongBtn');if(wb)wb.onclick=function(){SFX.click();startReview()};
   checkBadges();
   var tsAll=dailyTasks().every(function(t){return t.ok});
@@ -741,10 +743,11 @@ function finish(){
 
 function renderCompare(g){
   var myName=store.get('name','أنا');
+  var myAv=store.get('avatar','🧑');
   var win=g.score>g.ch.sc,draw=g.score===g.ch.sc;
   document.getElementById('compare').innerHTML=
   '<div class="winban '+(draw?'d':(win?'w':'l'))+'">'+(draw?'🤝 تعادل!':(win?'🎉 كسبت التحدي!':'😤 صاحبك كسبك... ردّ عليه!'))+'</div>'+
-  '<div class="vs"><div class="p"><div class="av">🧑</div><div class="nm">'+esc(myName)+'</div><div class="sc">'+g.score+'</div></div>'+
+  '<div class="vs"><div class="p"><div class="av">'+myAv+'</div><div class="nm">'+esc(myName)+'</div><div class="sc">'+g.score+'</div></div>'+
   '<div class="x">VS</div>'+
   '<div class="p"><div class="av">🦸</div><div class="nm">'+esc(g.ch.n||'متحديك')+'</div><div class="sc">'+g.ch.sc+'</div></div></div>';
   confetti(win?60:15);
@@ -762,7 +765,7 @@ function saveScore(g){
     var v=document.getElementById('nm').value.trim()||'لاعب مجهول';
     store.set('name',v);
     var lb=store.get('lb',[]);
-    lb.push({n:v,s:g.score,m:g.mode==='daily'?'يومي':(g.mode==='marathon'?'ماراثون':g.mode==='archive'?'أرشيف':g.mode==='weekly'?'أسبوعي':'سريع'),d:todayStr()});
+    lb.push({n:v,av:store.get('avatar','🧑'),s:g.score,m:g.mode==='daily'?'يومي':(g.mode==='marathon'?'ماراثون':g.mode==='archive'?'أرشيف':g.mode==='weekly'?'أسبوعي':'سريع'),d:todayStr()});
     lb.sort(function(a,b){return b.s-a.s});lb=lb.slice(0,50);
     store.set('lb',lb);
     toast('تمام! اتسجلت في اللوحة 👑');leaderboard();
@@ -803,12 +806,35 @@ function statsScreen(){
   document.getElementById('bk').onclick=home;
 }
 
+var AVATARS=['🧑','👦','👧','🧔','👩','🧕','👱','🧓','😎','🤓','🦸','🥷','🧙','👑','🐺','🦊'];
+function meScreen(){
+  var cur=store.get('avatar','🧑'),nm=store.get('name','');
+  var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">😀 شخصيتك</div></div>';
+  h+='<div class="card center"><div style="font-size:64px" id="avBig">'+cur+'</div>';
+  h+='<input id="nmIn" class="in" maxlength="20" placeholder="اكتب اسمك" value="'+esc(nm)+'" style="margin-top:10px">';
+  h+='<div class="hint" style="margin-top:6px">اسمك وشخصيتك بيظهروا في لوحة المتصدرين وفي شاشة التحدي</div></div>';
+  h+='<div class="card"><b>اختار شخصيتك:</b><div class="avgrid">';
+  AVATARS.forEach(function(a){h+='<button class="avpick'+(a===cur?' sel':'')+'" data-a="'+a+'">'+a+'</button>'});
+  h+='</div></div><button class="btn" id="saveMe">💾 احفظ</button></div>';
+  app.innerHTML=h;
+  document.getElementById('bk').onclick=home;
+  document.querySelectorAll('.avpick').forEach(function(b){
+    b.onclick=function(){SFX.click();document.querySelectorAll('.avpick').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');document.getElementById('avBig').textContent=b.dataset.a};
+  });
+  document.getElementById('saveMe').onclick=function(){
+    var v=document.getElementById('nmIn').value.trim();
+    if(v)store.set('name',v);
+    var sel=document.querySelector('.avpick.sel');
+    if(sel)store.set('avatar',sel.dataset.a);
+    toast('اتحفظت شخصيتك ✅');home();
+  };
+}
 function leaderboard(){
   var lb=store.get('lb',[]);
   var rows=lb.length?'':'<p class="hint center">لسه مفيش نتائج... العب وسجّل أول نتيجة 👑</p>';
   var myName=store.get('name','');
   lb.slice(0,20).forEach(function(r,i){
-    rows+='<div class="lb-row'+(r.n===myName?' me':'')+'"><div class="rank">'+(i+1)+'</div><div class="nm">'+esc(r.n)+' <small>• '+r.m+' • '+r.d+'</small></div><div class="sc">'+r.s+'</div></div>';
+    rows+='<div class="lb-row'+(r.n===myName?' me':'')+'"><div class="rank">'+(i+1)+'</div><div class="nm">'+(r.av||'🧑')+' '+esc(r.n)+' <small>• '+r.m+' • '+r.d+'</small></div><div class="sc">'+r.s+'</div></div>';
   });
   app.innerHTML='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">👑 لوحة المتصدرين (على جهازك)</div></div>'+
   '<div class="card">'+rows+'</div>'+
