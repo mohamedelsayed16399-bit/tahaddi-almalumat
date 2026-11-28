@@ -215,6 +215,7 @@ function home(){
       '<button class="mode" data-m="tourney"><b>🏆</b><h3>البطولة</h3><p>3 جولات من فئات مختلفة والنقاط تتجمع</p></button>'+
       '<button class="mode" data-m="friends"><b>📩</b><h3>تحدي الأصدقاء</h3><p>العب جولة وابعت رابطها لمن تتحداه</p></button>'+
       '<button class="mode" data-m="pvp"><b>👥</b><h3>لاعبان على الجهاز</h3><p>5 أسئلة ليك و5 لصاحبك على نفس الموبايل</p></button>'+
+      '<button class="mode" data-m="zen"><b>🧘</b><h3>تدريب هادئ</h3><p>نفس التحدي السريع بس من غير عداد وقت</p></button>'+
     '</div>'+
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
     '<button class="btn ghost" id="statsBtn" style="margin-top:10px">📊 إحصائياتي في كل فئة</button>'+
@@ -238,6 +239,7 @@ function home(){
       else if(m==='tourney')startTourney();
       else if(m==='friends')pickCat('friends');
       else if(m==='pvp')startPvp();
+      else if(m==='zen')pickCat('zen');
     };
   });
   bindQotd();
@@ -311,7 +313,7 @@ function pickCat(flow){
   });
   document.getElementById('bk').onclick=home;
   document.querySelectorAll('.cat').forEach(function(b){
-    b.onclick=function(){SFX.click();startGame({mode:flow==='friends'?'friends':'quick',cat:b.dataset.c,n:window.__qcount})};
+    b.onclick=function(){SFX.click();startGame({mode:flow==='friends'?'friends':flow==='zen'?'zen':'quick',cat:b.dataset.c,n:window.__qcount})};
   });
 }
 
@@ -395,7 +397,7 @@ function startGame(opt){
   else if(opt.mode==='daily')qs=E.pickDaily(todayStr(),10);
   else if(opt.mode==='weekly')qs=E.pickWeekly(weekStr(),25);
   else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:opt.mode==='blitz'?60:(opt.n||10),seed);
-  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'||opt.mode==='archive'||opt.mode==='review'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
+  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'||opt.mode==='archive'||opt.mode==='review'||opt.mode==='zen'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
   nextQ();
 }
 
@@ -510,7 +512,7 @@ function renderQ(){
   app.innerHTML=
   '<div class="scr qwrap">'+
     '<div class="topbar"><button class="back" id="quit">✕</button>'+
-    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':G.mode==='tourney'?'🏆 جولة '+G.T.round+'/3 • '+esc(item.c):G.mode==='archive'?'🗓️ تمرين تحدي سابق':G.mode==='weekly'?'🌍 تحدي الأسبوع':G.mode==='pvp1'?'👥 اللاعب 1':G.mode==='pvp2'?'👥 اللاعب 2':meta.e+' '+esc(item.c))+'</div>'+
+    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':G.mode==='tourney'?'🏆 جولة '+G.T.round+'/3 • '+esc(item.c):G.mode==='archive'?'🗓️ تمرين تحدي سابق':G.mode==='weekly'?'🌍 تحدي الأسبوع':G.mode==='pvp1'?'👥 اللاعب 1':G.mode==='pvp2'?'👥 اللاعب 2':G.mode==='zen'?'🧘 تدريب هادئ • بدون وقت':meta.e+' '+esc(item.c))+'</div>'+
     (G.streak>=2?'<span class="pill" style="color:#fb5f7a;border-color:#fb5f7a66">🔥 '+G.streak+'</span>':'')+
     '<span class="pill gold">⭐ '+G.score+'</span></div>'+
     '<div class="qmeta"><div class="dots">'+dots+'</div>'+
@@ -539,7 +541,8 @@ function renderQ(){
   }}
   var left=TIME,t0=Date.now();
   var ring=document.getElementById('ring'),tnum=document.getElementById('tnum'),tmr=document.getElementById('tmr');
-  var iv=setInterval(function(){
+  if(G.mode==='zen')tmr.style.display='none';
+  var iv=G.mode==='zen'?null:setInterval(function(){
     left=TIME-(Date.now()-t0)/1000;
     if(left<=0){clearInterval(iv);if(G.mode==='blitz'){finish();return}if(!answered)timeout();return}
     var frac=left/(G.mode==='blitz'?60:TIME);
