@@ -206,7 +206,7 @@ function home(){
     '<div style="height:26px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
-    '<p class="sub">أكثر من 1500 سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
+    '<p class="sub">أكثر من 1700 سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
     '<div class="stats">'+
       '<div class="stat"><b>'+st.best+'</b><small>أفضل نتيجة</small></div>'+
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
@@ -225,6 +225,7 @@ function home(){
       '<button class="mode" data-m="friends"><b>📩</b><h3>تحدي الأصدقاء</h3><p>العب جولة وابعت رابطها لمن تتحداه</p></button>'+
       '<button class="mode" data-m="pvp"><b>👥</b><h3>لاعبان على الجهاز</h3><p>5 أسئلة ليك و5 لصاحبك على نفس الموبايل</p></button>'+
       '<button class="mode" data-m="zen"><b>🧘</b><h3>تدريب هادئ</h3><p>نفس التحدي السريع بس من غير عداد وقت</p></button>'+
+      '<button class="mode" data-m="expert"><b>😈</b><h3>تحدي الخبراء</h3><p>15 سؤال صعب بس • نقاط ونص • مفيش مساعدات</p></button>'+
     '</div>'+
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
     '<button class="btn ghost" id="statsBtn" style="margin-top:10px">📊 إحصائياتي في كل فئة</button>'+
@@ -250,6 +251,7 @@ function home(){
       else if(m==='friends')pickCat('friends');
       else if(m==='pvp')startPvp();
       else if(m==='zen')pickCat('zen');
+      else if(m==='expert')startGame({mode:'expert',cat:'الكل',n:15,dif:3});
     };
   });
   bindQotd();
@@ -269,7 +271,7 @@ function home(){
   }
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
-    var txt='🏆 تحدي المعلومات: أكثر من 1500 سؤال في 11 فئة + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
+    var txt='🏆 تحدي المعلومات: أكثر من 1700 سؤال في 11 فئة + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
     if(navigator.share){navigator.share({title:'تحدي المعلومات',text:txt,url:location.origin+location.pathname}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('✅ اتنسخ! ابعته لأصحابك')})}
   };
@@ -419,7 +421,7 @@ function startGame(opt){
   else if(opt.mode==='daily')qs=E.pickDaily(todayStr(),10);
   else if(opt.mode==='weekly')qs=E.pickWeekly(weekStr(),25);
   else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:opt.mode==='blitz'?60:(opt.n||10),seed);
-  if(opt.dif>0&&!opt.qs&&opt.cat!=='رياضيات'&&(opt.mode==='quick'||opt.mode==='zen'||opt.mode==='friends')){
+  if(opt.dif>0&&!opt.qs&&opt.cat!=='رياضيات'&&(opt.mode==='quick'||opt.mode==='zen'||opt.mode==='friends'||opt.mode==='expert')){
     var difPool=(opt.cat&&opt.cat!=='الكل')?QB.q.filter(function(x){return x.c===opt.cat&&x.l===opt.dif}):QB.q.filter(function(x){return x.l===opt.dif});
     if(difPool.length>=5)qs=E.shuffle(difPool.slice(),E.mulberry32((typeof seed==='string'?E.hashStr(seed):seed)+opt.dif*991)).slice(0,Math.min(qs.length,difPool.length));
     else toast('مفيش أسئلة كفاية بالمستوى ده في الفئة دي، هتلعب مختلط 😅');
@@ -539,7 +541,7 @@ function renderQ(){
   app.innerHTML=
   '<div class="scr qwrap">'+
     '<div class="topbar"><button class="back" id="quit">✕</button>'+
-    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':G.mode==='tourney'?'🏆 جولة '+G.T.round+'/3 • '+esc(item.c):G.mode==='archive'?'🗓️ تمرين تحدي سابق':G.mode==='weekly'?'🌍 تحدي الأسبوع':G.mode==='pvp1'?'👥 اللاعب 1':G.mode==='pvp2'?'👥 اللاعب 2':G.mode==='zen'?'🧘 تدريب هادئ • بدون وقت':meta.e+' '+esc(item.c))+'</div>'+
+    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':G.mode==='tourney'?'🏆 جولة '+G.T.round+'/3 • '+esc(item.c):G.mode==='archive'?'🗓️ تمرين تحدي سابق':G.mode==='weekly'?'🌍 تحدي الأسبوع':G.mode==='pvp1'?'👥 اللاعب 1':G.mode==='pvp2'?'👥 اللاعب 2':G.mode==='zen'?'🧘 تدريب هادئ • بدون وقت':G.mode==='expert'?'😈 تحدي الخبراء':meta.e+' '+esc(item.c))+'</div>'+
     (G.streak>=2?'<span class="pill" style="color:#fb5f7a;border-color:#fb5f7a66">🔥 '+G.streak+'</span>':'')+
     '<span class="pill gold">⭐ '+G.score+'</span></div>'+
     '<div class="qmeta"><div class="dots">'+dots+'</div>'+
@@ -597,6 +599,7 @@ function renderQ(){
     var tb=Math.round(left/TIME*100);
     var sb=Math.min(G.streak,10)*5;
     var pts=100+tb+sb;
+    if(G.mode==='expert')pts=Math.round(pts*1.5);
     G.score+=pts;
     var sf=el('<div class="scorefloat">+'+pts+'</div>');document.querySelector('.qwrap').appendChild(sf);
     return pts;
@@ -787,7 +790,7 @@ function saveScore(g){
     var v=document.getElementById('nm').value.trim()||'لاعب مجهول';
     store.set('name',v);
     var lb=store.get('lb',[]);
-    lb.push({n:v,av:store.get('avatar','🧑'),s:g.score,m:g.mode==='daily'?'يومي':(g.mode==='marathon'?'ماراثون':g.mode==='archive'?'أرشيف':g.mode==='weekly'?'أسبوعي':'سريع'),d:todayStr()});
+    lb.push({n:v,av:store.get('avatar','🧑'),s:g.score,m:g.mode==='daily'?'يومي':(g.mode==='marathon'?'ماراثون':g.mode==='archive'?'أرشيف':g.mode==='weekly'?'أسبوعي':g.mode==='expert'?'خبراء':'سريع'),d:todayStr()});
     lb.sort(function(a,b){return b.s-a.s});lb=lb.slice(0,50);
     store.set('lb',lb);
     toast('تمام! اتسجلت في اللوحة 👑');leaderboard();
@@ -930,6 +933,9 @@ function shareResultImage(g,gr,total,acc){
   ctx.textAlign='center';ctx.direction='rtl';
   /* الكأس */
   ctx.font='150px serif';ctx.fillText('🏆',W/2,290);
+  /* اللاعب */
+  var pname=store.get('name',''),pav=store.get('avatar','');
+  if(pname){ctx.fillStyle='#ffffff';ctx.font='bold 44px system-ui,Segoe UI,Arial';ctx.fillText((pav?pav+' ':'')+pname,W/2,372)}
   /* العنوان */
   ctx.fillStyle='#ffc93c';ctx.font='bold 64px system-ui,Segoe UI,Arial';
   ctx.fillText('تحدي المعلومات',W/2,420);
@@ -938,6 +944,10 @@ function shareResultImage(g,gr,total,acc){
   ctx.fillText(String(g.score),W/2,640);
   ctx.fillStyle='#b8aee0';ctx.font='34px system-ui,Segoe UI,Arial';
   ctx.fillText('نقطة',W/2,700);
+  /* الفئة أو النمط */
+  var modeLbl={daily:'التحدي اليومي',weekly:'تحدي الأسبوع',marathon:'الماراثون',blitz:'بليتز ٦٠ ثانية',tourney:'البطولة',expert:'تحدي الخبراء 😈',zen:'تدريب هادئ',review:'مراجعة الأخطاء',archive:'تمرين أرشيف',pvp1:'لاعب وتحدي',pvp2:'لاعب وتحدي'}[g.mode];
+  ctx.fillStyle='#8f83c0';ctx.font='30px system-ui,Segoe UI,Arial';
+  ctx.fillText(modeLbl?modeLbl:('فئة: '+g.cat),W/2,748);
   /* التقييم — حجم تلقائي حسب العرض */
   ctx.fillStyle='#ffffff';
   var msg=gr.g+' '+gr.m, fs=46;
