@@ -47,8 +47,10 @@ h1.title{font-size:34px;font-weight:900;margin:8px 0 2px;background:linear-gradi
 .pill.gold{color:var(--gold);border-color:#ffc93c55}
 .pill.lives{color:var(--bad);letter-spacing:1px}
 .qwrap{position:relative}
-.qmeta{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}
-.dots{display:flex;gap:5px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;flex-wrap:wrap;gap:6px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;flex:1;min-width:0}
+.dots.many{gap:3px}
+.dots.many i{width:6px;height:6px}
 .dots i{width:9px;height:9px;border-radius:99px;background:#ffffff22}
 .dots i.done{background:var(--ok)}
 .dots i.bad{background:var(--bad)}

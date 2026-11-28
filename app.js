@@ -549,7 +549,7 @@ function renderQ(){
     '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':G.mode==='tourney'?'🏆 جولة '+G.T.round+'/3 • '+esc(item.c):G.mode==='archive'?'🗓️ تمرين تحدي سابق':G.mode==='weekly'?'🌍 تحدي الأسبوع':G.mode==='pvp1'?'👥 اللاعب 1':G.mode==='pvp2'?'👥 اللاعب 2':G.mode==='zen'?'🧘 تدريب هادئ • بدون وقت':G.mode==='expert'?'😈 تحدي الخبراء':meta.e+' '+esc(item.c))+'</div>'+
     (G.streak>=2?'<span class="pill" style="color:#fb5f7a;border-color:#fb5f7a66">🔥 '+G.streak+'</span>':'')+
     '<span class="pill gold">⭐ '+G.score+'</span></div>'+
-    '<div class="qmeta"><div class="dots">'+dots+'</div>'+
+    '<div class="qmeta"><div class="dots'+(G.qs.length>12?' many':'')+'">'+dots+'</div>'+
     '<span class="pill" style="font-size:11px">'+(item.l===1?'سهل':item.l===2?'متوسط':'صعب')+'</span>'+
     (G.fifty?'<button class="pill" id="fifty" style="font-size:11px;cursor:pointer;border:1px solid var(--gold);color:var(--gold);background:transparent">🪄 ٥٠/٥٠</button>':'')+
     '<div class="timer" id="tmr"><svg width="56" height="56"><circle cx="28" cy="28" r="24" stroke="#ffffff1f" stroke-width="5" fill="none"/><circle id="ring" cx="28" cy="28" r="24" stroke="#ffc93c" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg><div class="t" id="tnum">'+TIME+'</div></div></div>'+
