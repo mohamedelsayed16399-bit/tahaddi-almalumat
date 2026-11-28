@@ -112,3 +112,9 @@ input.nm:focus{outline:none;border-color:var(--gold)}
 .badgecard b{font-size:28px}
 .badgecard span{font-weight:800;font-size:13.5px}
 .badgecard small{color:var(--mu);font-size:11px;line-height:1.6}
+
+/* ===== الجولة 14: مستويات الإتقان ===== */
+.mrow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.mchip{font-size:11px;font-weight:700;color:var(--gold);background:#ffd1661f;border:1px solid #ffd16644;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.mbar{flex:1;height:6px;background:#ffffff14;border-radius:99px;overflow:hidden}
+.mbar>div{height:100%;background:linear-gradient(90deg,var(--gold),#ff9a3c);border-radius:99px;transition:width .4s}

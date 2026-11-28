@@ -170,15 +170,37 @@ function home(){
   if(window.__deferredInstall){ib.style.display='block';ib.onclick=function(){window.__deferredInstall.prompt();window.__deferredInstall=null;ib.style.display='none'}}
 }
 
+/* ===== مستويات الإتقان ===== */
+var MASTERY=[
+ {at:0,e:'🌱',n:'مبتدئ'},
+ {at:25,e:'⚔️',n:'متمرس'},
+ {at:75,e:'🎯',n:'محترف'},
+ {at:150,e:'👑',n:'خبير'},
+ {at:300,e:'🏆',n:'أسطورة'}
+];
+function mastery(correct){
+ var i=0;
+ for(var k=0;k<MASTERY.length;k++){if(correct>=MASTERY[k].at)i=k}
+ var cur=MASTERY[i],nxt=MASTERY[i+1]||null;
+ var pct=nxt?Math.round((correct-cur.at)/(nxt.at-cur.at)*100):100;
+ return {i:i,e:cur.e,n:cur.n,next:nxt,pct:Math.max(0,Math.min(100,pct)),correct:correct};
+}
+
 /* ===== اختيار الفئة ===== */
 function pickCat(flow){
   window.__qcount=window.__qcount||10;
   var cats=['الكل'].concat(E.ALLCATS).concat(['رياضيات']);
+  var cs=store.get('catStats',{});
   var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">'+(flow==='friends'?'اختر فئة التحدي اللي هتبعتها':'اختر الفئة')+'</div></div><div class="cats">';
   cats.forEach(function(c){
     var meta=CATS_META[c]||{e:'❓',d:''};
     var n=(c==='رياضيات')?'∞':(c==='الكل'?QB.q.length+'+':QB.q.filter(function(x){return x.c===c}).length);
-    h+='<button class="cat" data-c="'+esc(c)+'"><b>'+meta.e+'</b><div><span>'+esc(c)+'</span><small>'+n+' سؤال</small></div></button>';
+    var mhtml='';
+    if(c!=='الكل'){
+      var m=mastery(cs[c]?cs[c].c:0);
+      mhtml='<div class="mrow"><span class="mchip">'+m.e+' '+m.n+'</span><div class="mbar"><div style="width:'+m.pct+'%"></div></div></div>';
+    }
+    h+='<button class="cat" data-c="'+esc(c)+'"><b>'+meta.e+'</b><div><span>'+esc(c)+'</span><small>'+n+' سؤال</small>'+mhtml+'</div></button>';
   });
   h+='</div><div class="card" style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">عدد الأسئلة:</b><div id="cntChips" style="display:flex;gap:6px"></div></div></div>';
   app.innerHTML=h;
@@ -536,8 +558,11 @@ function statsScreen(){
     cats.forEach(function(c){
       var v=cs[c],p=v.t?Math.round(v.c/v.t*100):0;
       var meta=CATS_META[c]||{e:'❓'};
-      h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>'+meta.e+' '+esc(c)+'</b><span class="pill" style="font-size:12px">'+v.c+'/'+v.t+' • '+p+'٪</span></div>'+
-         '<div style="height:10px;background:#ffffff14;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+p+'%;background:linear-gradient(90deg,var(--gold),#ff9a3c);border-radius:99px"></div></div></div>';
+      var m=mastery(v.c);
+      var nxtTxt=m.next?('باقي '+(m.next.at-m.correct)+' إجابة صح للمستوى الجاي'):'وصلت أعلى مستوى! 👑';
+      h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>'+meta.e+' '+esc(c)+'</b><span class="mchip">'+m.e+' '+m.n+'</span></div>'+
+         '<div class="hint" style="margin-bottom:6px">'+v.c+' إجابة صح من '+v.t+' ('+p+'٪) • '+nxtTxt+'</div>'+
+         '<div style="height:10px;background:#ffffff14;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+m.pct+'%;background:linear-gradient(90deg,var(--gold),#ff9a3c);border-radius:99px"></div></div></div>';
     });
   }
   h+='</div>';
