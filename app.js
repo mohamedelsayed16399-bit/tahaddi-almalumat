@@ -105,6 +105,16 @@ var CATS_META={
   'رياضيات':{e:'🧮',d:'أسئلة حساب لا تنتهي'}
 };
 
+/* ===== راجع أخطاءك ===== */
+function startReview(){
+  var ids=store.get('wrongs',[]);
+  var byId={};QB.q.forEach(function(x){byId[x.id]=x});
+  var qs=ids.map(function(id){return byId[id]}).filter(Boolean);
+  if(!qs.length){toast('مفيش أخطاء مسجلة — برافو عليك! 👏');return}
+  qs=E.shuffle(qs.slice(),E.mulberry32(Date.now())).slice(0,20);
+  startGame({mode:'review',cat:'الكل',qs:qs,seed:Date.now()});
+}
+
 /* ===== سؤال اليوم ===== */
 function qotdItem(){
   var rnd=E.mulberry32(E.hashStr('qotd-'+todayStr()));
@@ -175,6 +185,7 @@ function home(){
     '<button class="btn ghost" id="statsBtn" style="margin-top:10px">📊 إحصائياتي في كل فئة</button>'+
     '<button class="btn ghost" id="archBtn" style="margin-top:10px">🗓️ أرشيف التحدي اليومي</button>'+
     '<button class="btn ghost" id="badgeBtn" style="margin-top:10px">🏅 أوسمتي</button>'+
+    (store.get('wrongs',[]).length?'<button class="btn ghost" id="wrongBtn" style="margin-top:10px">📝 راجع أخطاءك ('+store.get('wrongs',[]).length+')</button>':'')+
     '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
     '<button class="btn ghost install" id="installBtn" style="margin-top:10px">📲 ثبّت اللعبة على هاتفك</button>'+
     '<p class="hint" style="margin-top:14px">كل إجابة صحيحة = 100 نقطة + بونص السرعة + بونص السلسلة.<br>العب التحدي اليومي كل يوم عشان سلسلتك ما تتقطعش 🔥</p>'+
@@ -197,6 +208,7 @@ function home(){
   document.getElementById('statsBtn').onclick=function(){SFX.click();statsScreen()};
   document.getElementById('archBtn').onclick=function(){SFX.click();dailyArchive()};
   document.getElementById('badgeBtn').onclick=function(){SFX.click();badgesScreen()};
+  var wb=document.getElementById('wrongBtn');if(wb)wb.onclick=function(){SFX.click();startReview()};
   checkBadges();
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
@@ -300,7 +312,7 @@ function startGame(opt){
   else if(opt.mode==='daily')qs=E.pickDaily(todayStr(),10);
   else if(opt.mode==='weekly')qs=E.pickWeekly(weekStr(),25);
   else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:opt.mode==='blitz'?60:(opt.n||10),seed);
-  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'||opt.mode==='archive'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
+  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'||opt.mode==='archive'||opt.mode==='review'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
   nextQ();
 }
 
@@ -453,7 +465,7 @@ function renderQ(){
   function answer(isOk,btn){
     if(answered)return;lock();
     var pts=score(isOk);
-    G.answers.push({q:item.q,c:item.c,ok:isOk,pick:isOk?item.a:opts[order[Array.prototype.indexOf.call(box.children,btn)]],a:item.a,pts:pts});
+    G.answers.push({q:item.q,c:item.c,id:item.id,ok:isOk,pick:isOk?item.a:opts[order[Array.prototype.indexOf.call(box.children,btn)]],a:item.a,pts:pts});
     paint(btn,isOk);
     if(isOk){SFX.ok();vibrate(15);if(G.streak===3||G.streak===5||G.streak===10)SFX.streak()}else{SFX.bad();vibrate(120);if(G.mode==='marathon')G.lives--}
     setTimeout(function(){G.i++;nextQ()},950);
@@ -461,7 +473,7 @@ function renderQ(){
   function timeout(){
     lock();
     G.streak=0;G.wrong++;
-    G.answers.push({q:item.q,c:item.c,ok:false,pick:'انتهى الوقت ⏰',a:item.a,pts:0});
+    G.answers.push({q:item.q,c:item.c,id:item.id,ok:false,pick:'انتهى الوقت ⏰',a:item.a,pts:0});
     paint(null,false);SFX.bad();vibrate(150);
     if(G.mode==='marathon')G.lives--;
     setTimeout(function(){G.i++;nextQ()},1100);
@@ -505,6 +517,15 @@ function finish(){
     cs[c].t++;if(a.ok)cs[c].c++;
   });
   store.set('catStats',cs);
+  /* سجل الأسئلة المخطوء فيها: الصح يشيلها والغلط يضيفها */
+  var wrongSet={};
+  store.get('wrongs',[]).forEach(function(id){wrongSet[id]=1});
+  g.answers.forEach(function(a){
+    if(typeof a.id!=='number')return;
+    if(a.ok)delete wrongSet[a.id];else wrongSet[a.id]=1;
+  });
+  var wrongsArr=Object.keys(wrongSet).map(Number);while(wrongsArr.length>120)wrongsArr.shift();
+  store.set('wrongs',wrongsArr);
   /* ترقيات مستوى الإتقان في الجولة دي */
   var lvlUps=[];
   Object.keys(lvlBefore).forEach(function(c){
@@ -555,6 +576,7 @@ function finish(){
      '<button class="btn vio" id="again">🔁 العب تاني</button><div style="height:9px"></div>'+
      '<button class="btn ghost" id="save">👑 سجّل في لوحة المتصدرين</button><div style="height:9px"></div>'+
      '<button class="btn ghost" id="hm">🏠 الرئيسية</button>'+
+     (g.mode!=='review'&&wrongsArr.length?'<div style="height:9px"></div><button class="btn ghost" id="wr">📝 راجع أخطاءك ('+wrongsArr.length+')</button>':'')+
      '<div class="card" style="text-align:right"><b>📋 مراجعة إجاباتك</b><div class="review">'+review+'</div></div></div>';
   app.innerHTML=h;
   if(g.ch)renderCompare(g);
@@ -565,6 +587,7 @@ function finish(){
   document.getElementById('again').onclick=function(){SFX.click();home()};
   document.getElementById('hm').onclick=home;
   document.getElementById('save').onclick=function(){saveScore(g)};
+  var wrb=document.getElementById('wr');if(wrb)wrb.onclick=function(){SFX.click();startReview()};
 }
 
 function renderCompare(g){
