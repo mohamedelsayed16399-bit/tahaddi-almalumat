@@ -25,6 +25,7 @@ function beep(f,t,delay,type,g){
 }
 var SFX={
   ok:function(){beep(620,.12,0,'sine',.14);beep(880,.2,.1,'sine',.14)},
+  okRising:function(n){var k=Math.min(n||1,12);var f=560*(1+k*0.055);beep(f,.12,0,'sine',.14);beep(f*1.414,.18,.09,'sine',.13);if(n>=5&&n%5===0){[784,988,1175,1568].forEach(function(x,i){beep(x,.11,.17+i*.07,'triangle',.11)})}},
   bad:function(){beep(180,.28,0,'sawtooth',.09)},
   tick:function(){beep(1100,.05,0,'square',.05)},
   win:function(){[523,659,784,1046].forEach(function(f,i){beep(f,.22,i*.13,'sine',.13)})},
@@ -587,7 +588,7 @@ function renderQ(){
     var pts=score(isOk);
     G.answers.push({q:item.q,c:item.c,id:item.id,ok:isOk,pick:isOk?item.a:opts[order[Array.prototype.indexOf.call(box.children,btn)]],a:item.a,pts:pts});
     paint(btn,isOk);
-    if(isOk){SFX.ok();vibrate(15);if(G.streak===3||G.streak===5||G.streak===10)SFX.streak()}else{SFX.bad();vibrate(120);if(G.mode==='marathon')G.lives--}
+    if(isOk){SFX.okRising(G.streak);vibrate(15)}else{SFX.bad();vibrate(120);if(G.mode==='marathon')G.lives--}
     setTimeout(function(){G.i++;nextQ()},950);
   }
   function timeout(){
