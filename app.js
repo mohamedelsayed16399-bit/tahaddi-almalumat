@@ -50,12 +50,16 @@ var BADGES=[
   {id:'vet',e:'🎖️',n:'المحارب القديم',d:'العب 50 جولة',f:function(s){return s.st.rounds>=50}},
   {id:'share',e:'📣',n:'السفير',d:'شارك اللعبة أو نتيجتك 3 مرات',f:function(s){return s.shares>=3}},
   {id:'clean',e:'🧼',n:'المُصحّح',d:'صحّح 10 أخطاء في جولة مراجعة واحدة',f:function(s){return s.reviewer}},
-  {id:'qotd5',e:'📆',n:'المثابر',d:'سلسلة سؤال اليوم 5 أيام متتالية',f:function(s){return s.qotdStreak>=5}}
+  {id:'qotd5',e:'📆',n:'المثابر',d:'سلسلة سؤال اليوم 5 أيام متتالية',f:function(s){return s.qotdStreak>=5}},
+  {id:'puzzler',e:'🧩',n:'حلّال الألغاز',d:'جاوب 20 لغز صح في فئة ألغاز وذكاء',f:function(s){return s.puzzCorrect>=20}},
+  {id:'sniper',e:'🎯',n:'قناص الدقة',d:'دقة 90% أو أكتر بعد 50 إجابة',f:function(s){return s.st.total>=50&&s.st.correct/s.st.total>=0.9}},
+  {id:'r100',e:'💎',n:'المئوية',d:'العب 100 جولة',f:function(s){return s.st.rounds>=100}},
+  {id:'blitz15',e:'⚡',n:'أسرع من البرق',d:'15 إجابة صح في جولة بليتز واحدة',f:function(s){return s.blitz15}}
 ];
 function checkBadges(){
   var st=store.get('stats',{rounds:0,best:0});
   var fl=store.get('flags',{});
-  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer,qotdStreak:(store.get('qotd',{}).streak||0)};
+  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer,qotdStreak:(store.get('qotd',{}).streak||0),puzzCorrect:(store.get('catStats',{})['ألغاز وذكاء']||{c:0}).c,blitz15:!!fl.blitz15};
   var un=store.get('badges',{});var changed=false;
   BADGES.forEach(function(b){
     if(!un[b.id]&&b.f(ctx)){un[b.id]=Date.now();changed=true;toast('🏅 وسام جديد: '+b.n+'!');SFX.streak()}
@@ -624,6 +628,7 @@ function finish(){
   if(g.mode==='tourneyFinal')fl.tourney=true;
   if(g.mode==='weekly')fl.weekly=true;
   if(g.mode==='review'&&g.correct>=10)fl.reviewer=true;
+  if(g.mode==='blitz'&&g.correct>=15)fl.blitz15=true;
   store.set('flags',fl);
   checkBadges();
   var oldCs=store.get('catStats',{});
