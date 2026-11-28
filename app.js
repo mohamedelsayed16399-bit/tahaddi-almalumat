@@ -314,7 +314,8 @@ function pickCat(flow){
     }
     h+='<button class="cat" data-c="'+esc(c)+'"><b>'+meta.e+'</b><div><span>'+esc(c)+'</span><small>'+n+' سؤال</small>'+mhtml+'</div></button>';
   });
-  h+='</div><div class="card" style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">عدد الأسئلة:</b><div id="cntChips" style="display:flex;gap:6px"></div></div></div>';
+  h+='</div><div class="card" style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">عدد الأسئلة:</b><div id="cntChips" style="display:flex;gap:6px"></div></div>'+
+  '<div class="card" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14px">المستوى:</b><div id="difChips" style="display:flex;gap:6px"></div><small class="hint" style="margin:0">لو الفئة فيها أسئلة قليلة بالمستوى ده، الجولة هتبقى أقصر</small></div></div>';
   app.innerHTML=h;
   var counts=[10,15,20];
   var cntBox=document.getElementById('cntChips');
@@ -324,9 +325,17 @@ function pickCat(flow){
     c.onclick=function(){window.__qcount=n;pickCat(flow)};
     cntBox.appendChild(c);
   });
+  window.__qdif=window.__qdif||0;
+  var difBox=document.getElementById('difChips');
+  [['مختلط',0],['سهل',1],['متوسط',2],['صعب',3]].forEach(function(pair){
+    var c=el('<button class="pill" style="cursor:pointer;border:1px solid var(--line)">'+pair[0]+'</button>');
+    if(pair[1]===window.__qdif)c.style.cssText+=';background:var(--gold);color:#2a1500;border-color:var(--gold)';
+    c.onclick=function(){window.__qdif=pair[1];pickCat(flow)};
+    difBox.appendChild(c);
+  });
   document.getElementById('bk').onclick=home;
   document.querySelectorAll('.cat').forEach(function(b){
-    b.onclick=function(){SFX.click();startGame({mode:flow==='friends'?'friends':flow==='zen'?'zen':'quick',cat:b.dataset.c,n:window.__qcount})};
+    b.onclick=function(){SFX.click();startGame({mode:flow==='friends'?'friends':flow==='zen'?'zen':'quick',cat:b.dataset.c,n:window.__qcount,dif:window.__qdif})};
   });
 }
 
@@ -410,6 +419,11 @@ function startGame(opt){
   else if(opt.mode==='daily')qs=E.pickDaily(todayStr(),10);
   else if(opt.mode==='weekly')qs=E.pickWeekly(weekStr(),25);
   else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:opt.mode==='blitz'?60:(opt.n||10),seed);
+  if(opt.dif>0&&!opt.qs&&opt.cat!=='رياضيات'&&(opt.mode==='quick'||opt.mode==='zen'||opt.mode==='friends')){
+    var difPool=(opt.cat&&opt.cat!=='الكل')?QB.q.filter(function(x){return x.c===opt.cat&&x.l===opt.dif}):QB.q.filter(function(x){return x.l===opt.dif});
+    if(difPool.length>=5)qs=E.shuffle(difPool.slice(),E.mulberry32((typeof seed==='string'?E.hashStr(seed):seed)+opt.dif*991)).slice(0,Math.min(qs.length,difPool.length));
+    else toast('مفيش أسئلة كفاية بالمستوى ده في الفئة دي، هتلعب مختلط 😅');
+  }
   G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'||opt.mode==='archive'||opt.mode==='review'||opt.mode==='zen'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
   nextQ();
 }
@@ -552,10 +566,12 @@ function renderQ(){
     E.shuffle(wrongs,E.mulberry32(G.seed+G.i*13+5)).slice(0,2).forEach(function(b){b.disabled=true;b.classList.add('dim')});
     fiftyBtn.remove();
   }}
+  var myG=G;
   var left=TIME,t0=Date.now();
   var ring=document.getElementById('ring'),tnum=document.getElementById('tnum'),tmr=document.getElementById('tmr');
   if(G.mode==='zen')tmr.style.display='none';
   var iv=G.mode==='zen'?null:setInterval(function(){
+    if(G!==myG){clearInterval(iv);return}
     left=TIME-(Date.now()-t0)/1000;
     if(left<=0){clearInterval(iv);if(G.mode==='blitz'){finish();return}if(!answered)timeout();return}
     var frac=left/(G.mode==='blitz'?60:TIME);
