@@ -94,6 +94,7 @@ function home(){
     '</div>'+
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
     '<button class="btn ghost" id="statsBtn" style="margin-top:10px">📊 إحصائياتي في كل فئة</button>'+
+    '<button class="btn ghost" id="archBtn" style="margin-top:10px">🗓️ أرشيف التحدي اليومي</button>'+
     '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
     '<button class="btn ghost install" id="installBtn" style="margin-top:10px">📲 ثبّت اللعبة على هاتفك</button>'+
     '<p class="hint" style="margin-top:14px">كل إجابة صحيحة = 100 نقطة + بونص السرعة + بونص السلسلة.<br>العب التحدي اليومي كل يوم عشان سلسلتك ما تتقطعش 🔥</p>'+
@@ -112,6 +113,7 @@ function home(){
   });
   document.getElementById('lbBtn').onclick=function(){SFX.click();leaderboard()};
   document.getElementById('statsBtn').onclick=function(){SFX.click();statsScreen()};
+  document.getElementById('archBtn').onclick=function(){SFX.click();dailyArchive()};
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
     var txt='🏆 تحدي المعلومات: أكثر من 1400 سؤال في 10 فئات + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
@@ -191,18 +193,49 @@ function startGame(opt){
   if(opt.qs)qs=opt.qs;
   else if(opt.mode==='daily')qs=E.pickDaily(todayStr(),10);
   else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:opt.mode==='blitz'?60:(opt.n||10),seed);
-  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
+  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'||opt.mode==='archive'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
   nextQ();
 }
 
+function fmtDay(ds){
+  var dt=new Date(ds+'T12:00:00');
+  var wd=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dt.getDay()];
+  return wd+' '+dt.getDate()+'/'+(dt.getMonth()+1);
+}
+function dailyArchive(){
+  var d=store.get('daily',{streak:0,last:'',hist:{}});
+  var hist=d.hist||{};
+  var rows='';
+  for(var k=0;k<7;k++){
+    var dt=new Date();dt.setDate(dt.getDate()-k);
+    var ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    var played=hist[ds]!=null;
+    var isToday=(ds===todayStr());
+    rows+='<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><b>'+(isToday?'اليوم':k===1?'أمس':fmtDay(ds))+'</b><br><small style="color:var(--mut)">'+(played?'✅ '+hist[ds]+' نقطة':(isToday?'لم تلعب بعد':'فائت'))+'</small></div>'+
+      '<button class="btn '+(played?'ghost':'vio')+'" data-d="'+ds+'" style="width:auto;padding:8px 16px;font-size:13px;margin:0">'+(isToday&&!played?'العب الرسمي':'تمرين')+'</button></div>';
+  }
+  app.innerHTML='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">🗓️ أرشيف التحدي اليومي</div></div>'+rows+'<p class="hint">التمرين على الأيام السابقة لا يؤثر على سلسلتك الرسمية 🔥</p></div>';
+  document.getElementById('bk').onclick=home;
+  document.querySelectorAll('[data-d]').forEach(function(b){
+    b.onclick=function(){
+      SFX.click();
+      var ds=b.dataset.d;
+      var dd=store.get('daily',{});
+      if(ds===todayStr()&&!(dd.last===todayStr()&&dd.officialDone)){startDaily();return}
+      startGame({mode:'archive',cat:'الكل',qs:E.pickDaily(ds,10),seed:E.hashStr('arch'+ds)});
+    };
+  });
+}
 function startDaily(){
   var d=store.get('daily',{streak:0,last:''});
   if(d.last===todayStr()&&d.officialDone){
     app.innerHTML='<div class="scr center"><div class="grade">✅</div><h2>لعبت تحدي النهارده!</h2><p class="hint">نتيجتك الرسمية: <b style="color:var(--gold)">'+d.score+'</b> نقطة • سلسلتك: '+d.streak+' 🔥<br>تقدر تتمرن بحرية لحد بكرة، أو تحدّي صاحبك بنتيجتك.</p>'+
     '<button class="btn" id="ch">📩 تحدّي صديقك بالنتيجة دي</button><div style="height:10px"></div>'+
-    '<button class="btn vio" id="tr">العب تمرين حر</button><div style="height:10px"></div><button class="btn ghost" id="hm">الرئيسية</button></div>';
+    '<button class="btn vio" id="tr">العب تمرين حر</button><div style="height:10px"></div>'+
+    '<button class="btn ghost" id="arch">🗓️ أرشيف الأسبوع</button><div style="height:10px"></div><button class="btn ghost" id="hm">الرئيسية</button></div>';
     document.getElementById('ch').onclick=function(){shareChallenge(d.score,'daily')};
     document.getElementById('tr').onclick=function(){startGame({mode:'quick',cat:'الكل'})};
+    document.getElementById('arch').onclick=dailyArchive;
     document.getElementById('hm').onclick=home;
     return;
   }
@@ -238,7 +271,8 @@ function renderQ(){
   app.innerHTML=
   '<div class="scr qwrap">'+
     '<div class="topbar"><button class="back" id="quit">✕</button>'+
-    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':G.mode==='tourney'?'🏆 جولة '+G.T.round+'/3 • '+esc(item.c):meta.e+' '+esc(item.c))+'</div>'+
+    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':G.mode==='tourney'?'🏆 جولة '+G.T.round+'/3 • '+esc(item.c):G.mode==='archive'?'🗓️ تمرين تحدي سابق':meta.e+' '+esc(item.c))+'</div>'+
+    (G.streak>=2?'<span class="pill" style="color:#fb5f7a;border-color:#fb5f7a66">🔥 '+G.streak+'</span>':'')+
     '<span class="pill gold">⭐ '+G.score+'</span></div>'+
     '<div class="qmeta"><div class="dots">'+dots+'</div>'+
     '<span class="pill" style="font-size:11px">'+(item.l===1?'سهل':item.l===2?'متوسط':'صعب')+'</span>'+
@@ -349,6 +383,8 @@ function finish(){
     var ystr=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
     d.streak=(d.last===ystr)?d.streak+1:(d.last===todayStr()?d.streak:1);
     d.last=todayStr();d.score=g.score;d.officialDone=true;
+    d.hist=d.hist||{};d.hist[todayStr()]=g.score;
+    var hk=Object.keys(d.hist).sort();while(hk.length>30)delete d.hist[hk.shift()];
     store.set('daily',d);
     dailyNote='<p class="dailylock">📅 نتيجة رسمية لليوم • سلسلتك: '+d.streak+' يوم 🔥</p>';
   }
@@ -410,7 +446,7 @@ function saveScore(g){
     var v=document.getElementById('nm').value.trim()||'لاعب مجهول';
     store.set('name',v);
     var lb=store.get('lb',[]);
-    lb.push({n:v,s:g.score,m:g.mode==='daily'?'يومي':(g.mode==='marathon'?'ماراثون':'سريع'),d:todayStr()});
+    lb.push({n:v,s:g.score,m:g.mode==='daily'?'يومي':(g.mode==='marathon'?'ماراثون':g.mode==='archive'?'أرشيف':'سريع'),d:todayStr()});
     lb.sort(function(a,b){return b.s-a.s});lb=lb.slice(0,50);
     store.set('lb',lb);
     toast('تمام! اتسجلت في اللوحة 👑');leaderboard();
