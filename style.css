@@ -147,3 +147,6 @@ html.light .card,html.light .mode,html.light .cat{box-shadow:0 10px 26px #3f34a2
 html.light .stat,html.light .btn.ghost,html.light .pill,html.light .topbar .back,html.light .iconbtn{background:#4336a512}
 html.light .dots i{background:#4336a526}
 html.light .ans{border-color:var(--line)}
+/* الجولة 27: رسم تطور النتائج */
+.hchart{display:flex;align-items:flex-end;gap:4px;height:96px;padding:12px 2px 2px}
+.hbar{flex:1;min-width:8px;background:linear-gradient(180deg,var(--gold),#ff9d3c);border-radius:5px 5px 0 0;min-height:5px}

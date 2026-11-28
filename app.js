@@ -614,6 +614,10 @@ function finish(){
   st.rounds++;st.correct+=g.correct;st.total+=total;
   var isBest=g.score>st.best;if(isBest)st.best=g.score;
   store.set('stats',st);
+  var hist=store.get('hist',[]);
+  hist.push({s:g.score,c:g.correct,t:total,m:g.mode,d:Date.now()});
+  if(hist.length>20)hist=hist.slice(-20);
+  store.set('hist',hist);
   var fl=store.get('flags',{});
   if(g.answers.length>=10&&g.correct===g.answers.length)fl.perfect=true;
   if(g.mode==='marathon'&&g.correct>=20)fl.marathon20=true;
@@ -766,6 +770,16 @@ function statsScreen(){
   var cats=Object.keys(cs).sort(function(a,b){return cs[b].t-cs[a].t});
   var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">📊 إحصائياتي</div></div>';
   h+='<div class="card" style="text-align:center"><b style="font-size:32px;color:var(--gold)">'+st.best+'</b><div class="hint">أفضل نتيجة • '+st.rounds+' جولة • '+(st.total?Math.round(st.correct/st.total*100):0)+'٪ إصابة عامة</div></div>';
+  var hist=store.get('hist',[]);
+  if(hist.length>=2){
+    var mx=Math.max.apply(null,hist.map(function(x){return x.s}))||1;
+    var bars=hist.map(function(x,i){
+      var pc=Math.max(5,Math.round(x.s/mx*100));
+      var acc=x.t?Math.round(x.c/x.t*100):0;
+      return '<div class="hbar" style="height:'+pc+'%;opacity:'+(0.35+0.65*(i+1)/hist.length).toFixed(2)+'" title="'+x.s+' نقطة • '+acc+'٪ إصابة"></div>';
+    }).join('');
+    h+='<div class="card"><b>📈 تطورك في آخر '+hist.length+' جولة</b><div class="hchart">'+bars+'</div><div class="hint" style="text-align:center">الأحدث على الشمال • مرّر على أي عمود لنتيجته</div></div>';
+  }
   if(!cats.length){
     h+='<div class="card" style="text-align:center"><p class="hint">العب أول جولة وهتظهر هنا قوتك في كل فئة 💪</p></div>';
   }else{
