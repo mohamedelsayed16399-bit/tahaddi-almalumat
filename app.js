@@ -27,6 +27,9 @@ var SFX={
   bad:function(){beep(180,.28,0,'sawtooth',.09)},
   tick:function(){beep(1100,.05,0,'square',.05)},
   win:function(){[523,659,784,1046].forEach(function(f,i){beep(f,.22,i*.13,'sine',.13)})},
+  lose:function(){[392,311,262,196].forEach(function(f,i){beep(f,.24,i*.16,'sine',.1)})},
+  streak:function(){[660,880,1175].forEach(function(f,i){beep(f,.09,i*.07,'triangle',.11)})},
+  card:function(){beep(520,.08,0,'triangle',.1);beep(760,.12,.07,'triangle',.1)},
   click:function(){beep(700,.06,0,'sine',.07)}
 };
 function vibrate(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
@@ -75,7 +78,7 @@ function home(){
     '<div style="height:26px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
-    '<p class="sub">أكثر من 1100 سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
+    '<p class="sub">أكثر من 1400 سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
     '<div class="stats">'+
       '<div class="stat"><b>'+st.best+'</b><small>أفضل نتيجة</small></div>'+
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
@@ -111,7 +114,7 @@ function home(){
   document.getElementById('statsBtn').onclick=function(){SFX.click();statsScreen()};
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
-    var txt='🏆 تحدي المعلومات: أكثر من 1100 سؤال في 10 فئات + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
+    var txt='🏆 تحدي المعلومات: أكثر من 1400 سؤال في 10 فئات + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
     if(navigator.share){navigator.share({title:'تحدي المعلومات',text:txt,url:location.origin+location.pathname}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('✅ اتنسخ! ابعته لأصحابك')})}
   };
@@ -298,7 +301,7 @@ function renderQ(){
     var pts=score(isOk);
     G.answers.push({q:item.q,c:item.c,ok:isOk,pick:isOk?item.a:opts[order[Array.prototype.indexOf.call(box.children,btn)]],a:item.a,pts:pts});
     paint(btn,isOk);
-    if(isOk){SFX.ok();vibrate(15)}else{SFX.bad();vibrate(120);if(G.mode==='marathon')G.lives--}
+    if(isOk){SFX.ok();vibrate(15);if(G.streak===3||G.streak===5||G.streak===10)SFX.streak()}else{SFX.bad();vibrate(120);if(G.mode==='marathon')G.lives--}
     setTimeout(function(){G.i++;nextQ()},950);
   }
   function timeout(){
@@ -349,7 +352,7 @@ function finish(){
     store.set('daily',d);
     dailyNote='<p class="dailylock">📅 نتيجة رسمية لليوم • سلسلتك: '+d.streak+' يوم 🔥</p>';
   }
-  if(ratio>=0.6){confetti(ratio>=0.9?80:40);SFX.win()}
+  if(ratio>=0.6){confetti(ratio>=0.9?80:40);SFX.win()}else if(ratio<0.4){SFX.lose()}
   var starsHtml='★'.repeat(stars)+'<span style="opacity:.25">'+'★'.repeat(3-stars)+'</span>';
   var acc=Math.round(ratio*100);
   var review='';
@@ -491,6 +494,7 @@ if(!checkChallengeHash())home();
 /* ===== بطاقة نتيجة كصورة ===== */
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function shareResultImage(g,gr,total,acc){
+  SFX.card();
   var W=900,H=1200;
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
   var ctx=cv.getContext('2d');

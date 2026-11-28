@@ -6,6 +6,8 @@ from gen_curated_b import SPORT, LIT, REL, ART, TECH
 from gen_curated_c import NATURE, GEN
 from gen_curated_d import ART2, TECH2, NATURE2, LIT2, HIST2, SPORT2
 from gen_curated_e import REL2, NAT2, ART3, TECH3, LIT3, HIST3, SPORT3, SCI2
+from gen_curated_f import HIST4, SPORT4, SCI3, REL3, LIT4, ART4, TECH4, GEN2
+from gen_curated_g import NAT3, HIST5, SPORT5, SCI4, REL4, LIT5, ART5, TECH5, GEN3
 
 rng = random.Random(20261128)
 FAMOUS = set("""مصر السعودية الإمارات الكويت قطر البحرين عُمان اليمن الأردن لبنان سوريا العراق فلسطين تركيا إيران الصين اليابان الهند باكستان إندونيسيا ماليزيا تايلاند فيتنام الفلبين سنغافورة أفغانستان بريطانيا فرنسا ألمانيا إيطاليا إسبانيا البرتغال هولندا بلجيكا سويسرا النمسا السويد النرويج الدنمارك فنلندا أيرلندا اليونان بولندا أوكرانيا روسيا الولايات المتحدة كندا المكسيك كوبا البرازيل الأرجنتين تشيلي بيرو كولومبيا فنزويلا أستراليا نيوزيلندا الجزائر المغرب تونس ليبيا السودان إثيوبيا كينيا نيجيريا غانا السنغال جنوب أفريقيا الصومال موريتانيا تنزانيا جيبوتي""".split())
@@ -37,7 +39,7 @@ for name, cap, cur, cont in COUNTRIES:
     add("جغرافيا", "ما هي العملة الرسمية في %s؟" % name, cur, others(curs, cur), min(3, fame+1))
     add("جغرافيا", "في أي قارة تقع %s؟" % name, cont, others(CONTS, cont), 1 if name in FAMOUS else 2)
 
-for src in (HIST, GEO, SCI, SPORT, LIT, REL, ART, TECH, NATURE, GEN, ART2, TECH2, NATURE2, LIT2, HIST2, SPORT2, REL2, NAT2, ART3, TECH3, LIT3, HIST3, SPORT3, SCI2):
+for src in (HIST, GEO, SCI, SPORT, LIT, REL, ART, TECH, NATURE, GEN, ART2, TECH2, NATURE2, LIT2, HIST2, SPORT2, REL2, NAT2, ART3, TECH3, LIT3, HIST3, SPORT3, SCI2, HIST4, SPORT4, SCI3, REL3, LIT4, ART4, TECH4, GEN2, NAT3, HIST5, SPORT5, SCI4, REL4, LIT5, ART5, TECH5, GEN3):
     for cat, q, a, w1, w2, w3, lvl in src:
         add(cat, q, a, [w1, w2, w3], lvl)
 
