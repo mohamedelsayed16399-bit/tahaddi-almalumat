@@ -64,7 +64,7 @@ h1.title{font-size:34px;font-weight:900;margin:8px 0 2px;background:linear-gradi
 .ans:active{transform:scale(.98)}
 .ans.correct{background:var(--okd);border-color:var(--ok);box-shadow:0 0 20px #34d39955}
 .ans.wrong{background:var(--badd);border-color:var(--bad);animation:shake .35s}
-.ans.dim{opacity:.45}
+.ans.dim{opacity:.45;animation:none}
 .ans:disabled{cursor:default}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
 .scorefloat{position:absolute;top:-8px;left:10px;color:var(--gold);font-weight:900;animation:up 1s forwards;pointer-events:none}

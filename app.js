@@ -75,19 +75,20 @@ function home(){
     '<div style="height:26px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
-    '<p class="sub">أكثر من 1000 سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
+    '<p class="sub">أكثر من 1100 سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
     '<div class="stats">'+
       '<div class="stat"><b>'+st.best+'</b><small>أفضل نتيجة</small></div>'+
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
       '<div class="stat"><b>'+(st.total?Math.round(st.correct/st.total*100):0)+'٪</b><small>نسبة الإصابة</small></div>'+
     '</div>'+
     '<div class="modes">'+
-      '<button class="mode" data-m="quick"><b>⚡</b><h3>تحدي سريع</h3><p>10 أسئلة بفئة تختارها والوقت يجري</p></button>'+
+      '<button class="mode" data-m="quick"><b>⚡</b><h3>تحدي سريع</h3><p>أسئلة بفئة وعدد تختارهما والوقت يجري</p></button>'+
       '<button class="mode" data-m="daily"><b>📅</b><h3>التحدي اليومي</h3><p>نفس الأسئلة للجميع اليوم'+(streak?' • سلسلتك: '+streak+' 🔥':'')+'</p>'+(streak?'<span class="flame">🔥 '+streak+'</span>':'')+'</button>'+
       '<button class="mode" data-m="marathon"><b>🏃</b><h3>الماراثون</h3><p>أسئلة لا تنتهي... عندك 3 قلوب فقط</p></button>'+
       '<button class="mode" data-m="friends"><b>📩</b><h3>تحدي الأصدقاء</h3><p>العب جولة وابعت رابطها لمن تتحداه</p></button>'+
     '</div>'+
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
+    '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
     '<button class="btn ghost install" id="installBtn" style="margin-top:10px">📲 ثبّت اللعبة على هاتفك</button>'+
     '<p class="hint" style="margin-top:14px">كل إجابة صحيحة = 100 نقطة + بونص السرعة + بونص السلسلة.<br>العب التحدي اليومي كل يوم عشان سلسلتك ما تتقطعش 🔥</p>'+
     '<p class="foot">تحدي المعلومات • تعمل بدون إنترنت بعد أول تحميل</p>'+
@@ -102,6 +103,12 @@ function home(){
     };
   });
   document.getElementById('lbBtn').onclick=function(){SFX.click();leaderboard()};
+  document.getElementById('shareAppBtn').onclick=function(){
+    SFX.click();
+    var txt='🏆 تحدي المعلومات: أكثر من 1100 سؤال في 10 فئات + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
+    if(navigator.share){navigator.share({title:'تحدي المعلومات',text:txt,url:location.origin+location.pathname}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('✅ اتنسخ! ابعته لأصحابك')})}
+  };
   document.getElementById('muteBtn').onclick=function(){muted=!muted;store.set('mute',muted);home()};
   var ib=document.getElementById('installBtn');
   if(window.__deferredInstall){ib.style.display='block';ib.onclick=function(){window.__deferredInstall.prompt();window.__deferredInstall=null;ib.style.display='none'}}
@@ -109,6 +116,7 @@ function home(){
 
 /* ===== اختيار الفئة ===== */
 function pickCat(flow){
+  window.__qcount=window.__qcount||10;
   var cats=['الكل'].concat(E.ALLCATS).concat(['رياضيات']);
   var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">'+(flow==='friends'?'اختر فئة التحدي اللي هتبعتها':'اختر الفئة')+'</div></div><div class="cats">';
   cats.forEach(function(c){
@@ -116,11 +124,19 @@ function pickCat(flow){
     var n=(c==='رياضيات')?'∞':(c==='الكل'?QB.q.length+'+':QB.q.filter(function(x){return x.c===c}).length);
     h+='<button class="cat" data-c="'+esc(c)+'"><b>'+meta.e+'</b><div><span>'+esc(c)+'</span><small>'+n+' سؤال</small></div></button>';
   });
-  h+='</div></div>';
+  h+='</div><div class="card" style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">عدد الأسئلة:</b><div id="cntChips" style="display:flex;gap:6px"></div></div></div>';
   app.innerHTML=h;
+  var counts=[10,15,20];
+  var cntBox=document.getElementById('cntChips');
+  counts.forEach(function(n){
+    var c=el('<button class="pill" style="cursor:pointer;border:1px solid var(--line)">'+n+'</button>');
+    if(n===window.__qcount)c.style.cssText+=';background:var(--gold);color:#2a1500;border-color:var(--gold)';
+    c.onclick=function(){window.__qcount=n;pickCat(flow)};
+    cntBox.appendChild(c);
+  });
   document.getElementById('bk').onclick=home;
   document.querySelectorAll('.cat').forEach(function(b){
-    b.onclick=function(){SFX.click();startGame({mode:flow==='friends'?'friends':'quick',cat:b.dataset.c})};
+    b.onclick=function(){SFX.click();startGame({mode:flow==='friends'?'friends':'quick',cat:b.dataset.c,n:window.__qcount})};
   });
 }
 
@@ -131,8 +147,8 @@ function startGame(opt){
   var qs;
   if(opt.qs)qs=opt.qs;
   else if(opt.mode==='daily')qs=E.pickDaily(todayStr(),10);
-  else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:10,seed);
-  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null};
+  else qs=E.pickQuestions(opt.cat,opt.mode==='marathon'?30:(opt.n||10),seed);
+  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon')};
   nextQ();
 }
 
@@ -180,6 +196,8 @@ function renderQ(){
     '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':meta.e+' '+esc(item.c))+'</div>'+
     '<span class="pill gold">⭐ '+G.score+'</span></div>'+
     '<div class="qmeta"><div class="dots">'+dots+'</div>'+
+    '<span class="pill" style="font-size:11px">'+(item.l===1?'سهل':item.l===2?'متوسط':'صعب')+'</span>'+
+    (G.fifty?'<button class="pill" id="fifty" style="font-size:11px;cursor:pointer;border:1px solid var(--gold);color:var(--gold);background:transparent">🪄 ٥٠/٥٠</button>':'')+
     '<div class="timer" id="tmr"><svg width="56" height="56"><circle cx="28" cy="28" r="24" stroke="#ffffff1f" stroke-width="5" fill="none"/><circle id="ring" cx="28" cy="28" r="24" stroke="#ffc93c" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg><div class="t" id="tnum">'+TIME+'</div></div></div>'+
     '<div class="card"><div class="qtext">'+esc(item.q)+'</div>'+
     '<div id="answers"></div></div>'+
@@ -194,6 +212,13 @@ function renderQ(){
     b.onclick=function(){answer(idx===0,b)};
     box.appendChild(b);
   });
+  var fiftyBtn=document.getElementById('fifty');
+  if(fiftyBtn){fiftyBtn.onclick=function(){
+    if(answered||!G.fifty)return;G.fifty=false;SFX.click();
+    var wrongs=Array.prototype.filter.call(box.children,function(b,j){return order[j]!==0});
+    E.shuffle(wrongs,E.mulberry32(G.seed+G.i*13+5)).slice(0,2).forEach(function(b){b.disabled=true;b.classList.add('dim')});
+    fiftyBtn.remove();
+  }}
   var left=TIME,t0=Date.now();
   var ring=document.getElementById('ring'),tnum=document.getElementById('tnum'),tmr=document.getElementById('tmr');
   var iv=setInterval(function(){
@@ -276,6 +301,7 @@ function finish(){
   }
   if(ratio>=0.6){confetti(ratio>=0.9?80:40);SFX.win()}
   var starsHtml='★'.repeat(stars)+'<span style="opacity:.25">'+'★'.repeat(3-stars)+'</span>';
+  var acc=Math.round(ratio*100);
   var review='';
   g.answers.forEach(function(a){
     review+='<div class="rv"><div class="q">'+esc(a.q)+'</div><div>إجابتك: <span class="'+(a.ok?'c':'y')+'">'+esc(a.pick)+'</span>'+(a.ok?'':' • الصح: <span class="c">'+esc(a.a)+'</span>')+'</div></div>';
@@ -286,11 +312,12 @@ function finish(){
     '<div class="stars">'+starsHtml+'</div>'+
     (isBest?'<p class="dailylock">🎉 رقم قياسي جديد ليك!</p>':'')+
     dailyNote+
-    '<p class="hint">أجبت صح على '+g.correct+' من '+total+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
+    '<p class="hint">أجبت صح على '+g.correct+' من '+total+' ('+acc+'%)'+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
   if(g.ch){
     h+='<div id="compare"></div>';
   }
   h+='<button class="btn" id="share">📩 تحدّي صديقك بالجولة دي</button><div style="height:9px"></div>'+
+     '<a class="btn vio" id="wa" target="_blank" rel="noopener" style="text-decoration:none">🟢 شارك النتيجة على واتساب</a><div style="height:9px"></div>'+
      '<button class="btn vio" id="again">🔁 العب تاني</button><div style="height:9px"></div>'+
      '<button class="btn ghost" id="save">👑 سجّل في لوحة المتصدرين</button><div style="height:9px"></div>'+
      '<button class="btn ghost" id="hm">🏠 الرئيسية</button>'+
@@ -298,6 +325,8 @@ function finish(){
   app.innerHTML=h;
   if(g.ch)renderCompare(g);
   document.getElementById('share').onclick=function(){shareChallenge(g.score,g.mode==='daily'?'daily':'quick',g)};
+  var waTxt='🏆 سجلت '+g.score+' نقطة في تحدي المعلومات! تقدر تتفوق عليا؟ '+location.origin+location.pathname;
+  document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(waTxt);
   document.getElementById('again').onclick=function(){SFX.click();home()};
   document.getElementById('hm').onclick=home;
   document.getElementById('save').onclick=function(){saveScore(g)};
