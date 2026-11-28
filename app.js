@@ -34,6 +34,43 @@ var SFX={
 };
 function vibrate(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 
+/* ===== الأوسمة ===== */
+var BADGES=[
+  {id:'first',e:'🎯',n:'الانطلاقة',d:'العب أول جولة',f:function(s){return s.st.rounds>=1}},
+  {id:'s1k',e:'⭐',n:'ألف نقطة',d:'سجل 1000 نقطة في جولة واحدة',f:function(s){return s.st.best>=1000}},
+  {id:'s3k',e:'🌟',n:'ثلاثة آلاف',d:'سجل 3000 نقطة في جولة واحدة',f:function(s){return s.st.best>=3000}},
+  {id:'perfect',e:'💯',n:'العلامة الكاملة',d:'جاوب كل أسئلة جولة صح (10 أو أكتر)',f:function(s){return s.perfect}},
+  {id:'d3',e:'🔥',n:'ثلاثة أيام نار',d:'سلسلة تحدي يومي 3 أيام',f:function(s){return s.daily.streak>=3}},
+  {id:'d7',e:'🚀',n:'أسبوع كامل',d:'سلسلة تحدي يومي 7 أيام',f:function(s){return s.daily.streak>=7}},
+  {id:'m20',e:'🏃',n:'عداء الماراثون',d:'20 إجابة صح في ماراثون واحد',f:function(s){return s.marathon20}},
+  {id:'champ',e:'🏆',n:'بطل البطولة',d:'أكمل بطولة كاملة (3 جولات)',f:function(s){return s.tourney}},
+  {id:'weekly',e:'🌍',n:'محارب الأسبوع',d:'أكمل تحدي الأسبوع',f:function(s){return s.weekly}},
+  {id:'expl',e:'🧭',n:'المستكشف',d:'العب في 8 فئات مختلفة',f:function(s){return s.cats>=8}},
+  {id:'vet',e:'🎖️',n:'المحارب القديم',d:'العب 50 جولة',f:function(s){return s.st.rounds>=50}},
+  {id:'share',e:'📣',n:'السفير',d:'شارك اللعبة أو نتيجتك 3 مرات',f:function(s){return s.shares>=3}}
+];
+function checkBadges(){
+  var st=store.get('stats',{rounds:0,best:0});
+  var fl=store.get('flags',{});
+  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0)};
+  var un=store.get('badges',{});var changed=false;
+  BADGES.forEach(function(b){
+    if(!un[b.id]&&b.f(ctx)){un[b.id]=Date.now();changed=true;toast('🏅 وسام جديد: '+b.n+'!');SFX.streak()}
+  });
+  if(changed)store.set('badges',un);
+}
+function badgesScreen(){
+  var un=store.get('badges',{});
+  var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">🏅 أوسمتي ('+Object.keys(un).length+'/'+BADGES.length+')</div></div><div class="badgegrid">';
+  BADGES.forEach(function(b){
+    var got=!!un[b.id];
+    h+='<div class="badgecard'+(got?' got':'')+'"><b>'+b.e+'</b><span>'+b.n+'</span><small>'+b.d+'</small></div>';
+  });
+  h+='</div><p class="hint">الأوسمة بتتفتح لوحدها وانت بتلعب 🏅</p></div>';
+  app.innerHTML=h;
+  document.getElementById('bk').onclick=home;
+}
+
 /* ===== أدوات ===== */
 function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
@@ -99,6 +136,7 @@ function home(){
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
     '<button class="btn ghost" id="statsBtn" style="margin-top:10px">📊 إحصائياتي في كل فئة</button>'+
     '<button class="btn ghost" id="archBtn" style="margin-top:10px">🗓️ أرشيف التحدي اليومي</button>'+
+    '<button class="btn ghost" id="badgeBtn" style="margin-top:10px">🏅 أوسمتي</button>'+
     '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
     '<button class="btn ghost install" id="installBtn" style="margin-top:10px">📲 ثبّت اللعبة على هاتفك</button>'+
     '<p class="hint" style="margin-top:14px">كل إجابة صحيحة = 100 نقطة + بونص السرعة + بونص السلسلة.<br>العب التحدي اليومي كل يوم عشان سلسلتك ما تتقطعش 🔥</p>'+
@@ -119,6 +157,8 @@ function home(){
   document.getElementById('lbBtn').onclick=function(){SFX.click();leaderboard()};
   document.getElementById('statsBtn').onclick=function(){SFX.click();statsScreen()};
   document.getElementById('archBtn').onclick=function(){SFX.click();dailyArchive()};
+  document.getElementById('badgeBtn').onclick=function(){SFX.click();badgesScreen()};
+  checkBadges();
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
     var txt='🏆 تحدي المعلومات: أكثر من 1400 سؤال في 10 فئات + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
@@ -387,6 +427,13 @@ function finish(){
   st.rounds++;st.correct+=g.correct;st.total+=total;
   var isBest=g.score>st.best;if(isBest)st.best=g.score;
   store.set('stats',st);
+  var fl=store.get('flags',{});
+  if(g.answers.length>=10&&g.correct===g.answers.length)fl.perfect=true;
+  if(g.mode==='marathon'&&g.correct>=20)fl.marathon20=true;
+  if(g.mode==='tourneyFinal')fl.tourney=true;
+  if(g.mode==='weekly')fl.weekly=true;
+  store.set('flags',fl);
+  checkBadges();
   var cs=store.get('catStats',{});
   g.answers.forEach(function(a){
     var c=a.c||'أخرى';
@@ -514,7 +561,9 @@ function leaderboard(){
 }
 
 /* ===== تحدي الأصدقاء ===== */
+function bumpShare(){var n=store.get('shares',0)+1;store.set('shares',n);checkBadges()}
 function shareChallenge(score,mode,g){
+  bumpShare();
   var name=store.get('name','')||prompt('اكتب اسمك عشان يظهر في التحدي:')||'متحدٍ مجهول';
   store.set('name',name);
   var seed=(g&&g.seed!=null)?g.seed:Date.now();
@@ -554,7 +603,7 @@ if(!checkChallengeHash())home();
 /* ===== بطاقة نتيجة كصورة ===== */
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function shareResultImage(g,gr,total,acc){
-  SFX.card();
+  SFX.card();bumpShare();
   var W=900,H=1200;
   var cv=document.createElement('canvas');cv.width=W;cv.height=H;
   var ctx=cv.getContext('2d');
