@@ -89,6 +89,7 @@ function home(){
       '<button class="mode" data-m="friends"><b>📩</b><h3>تحدي الأصدقاء</h3><p>العب جولة وابعت رابطها لمن تتحداه</p></button>'+
     '</div>'+
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
+    '<button class="btn ghost" id="statsBtn" style="margin-top:10px">📊 إحصائياتي في كل فئة</button>'+
     '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
     '<button class="btn ghost install" id="installBtn" style="margin-top:10px">📲 ثبّت اللعبة على هاتفك</button>'+
     '<p class="hint" style="margin-top:14px">كل إجابة صحيحة = 100 نقطة + بونص السرعة + بونص السلسلة.<br>العب التحدي اليومي كل يوم عشان سلسلتك ما تتقطعش 🔥</p>'+
@@ -105,6 +106,7 @@ function home(){
     };
   });
   document.getElementById('lbBtn').onclick=function(){SFX.click();leaderboard()};
+  document.getElementById('statsBtn').onclick=function(){SFX.click();statsScreen()};
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
     var txt='🏆 تحدي المعلومات: أكثر من 1100 سؤال في 10 فئات + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
@@ -258,15 +260,15 @@ function renderQ(){
   function answer(isOk,btn){
     if(answered)return;lock();
     var pts=score(isOk);
-    G.answers.push({q:item.q,ok:isOk,pick:isOk?item.a:opts[order[Array.prototype.indexOf.call(box.children,btn)]],a:item.a,pts:pts});
+    G.answers.push({q:item.q,c:item.c,ok:isOk,pick:isOk?item.a:opts[order[Array.prototype.indexOf.call(box.children,btn)]],a:item.a,pts:pts});
     paint(btn,isOk);
-    if(isOk){SFX.ok()}else{SFX.bad();vibrate(120);if(G.mode==='marathon')G.lives--}
+    if(isOk){SFX.ok();vibrate(15)}else{SFX.bad();vibrate(120);if(G.mode==='marathon')G.lives--}
     setTimeout(function(){G.i++;nextQ()},950);
   }
   function timeout(){
     lock();
     G.streak=0;G.wrong++;
-    G.answers.push({q:item.q,ok:false,pick:'انتهى الوقت ⏰',a:item.a,pts:0});
+    G.answers.push({q:item.q,c:item.c,ok:false,pick:'انتهى الوقت ⏰',a:item.a,pts:0});
     paint(null,false);SFX.bad();vibrate(150);
     if(G.mode==='marathon')G.lives--;
     setTimeout(function(){G.i++;nextQ()},1100);
@@ -292,6 +294,13 @@ function finish(){
   st.rounds++;st.correct+=g.correct;st.total+=total;
   var isBest=g.score>st.best;if(isBest)st.best=g.score;
   store.set('stats',st);
+  var cs=store.get('catStats',{});
+  g.answers.forEach(function(a){
+    var c=a.c||'أخرى';
+    if(!cs[c])cs[c]={c:0,t:0};
+    cs[c].t++;if(a.ok)cs[c].c++;
+  });
+  store.set('catStats',cs);
   /* التحدي اليومي */
   var dailyNote='';
   if(g.mode==='daily'){
@@ -368,6 +377,27 @@ function saveScore(g){
   };
   document.getElementById('skip').onclick=home;
 }
+function statsScreen(){
+  var cs=store.get('catStats',{});
+  var st=store.get('stats',{rounds:0,best:0,correct:0,total:0});
+  var cats=Object.keys(cs).sort(function(a,b){return cs[b].t-cs[a].t});
+  var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">📊 إحصائياتي</div></div>';
+  h+='<div class="card" style="text-align:center"><b style="font-size:32px;color:var(--gold)">'+st.best+'</b><div class="hint">أفضل نتيجة • '+st.rounds+' جولة • '+(st.total?Math.round(st.correct/st.total*100):0)+'٪ إصابة عامة</div></div>';
+  if(!cats.length){
+    h+='<div class="card" style="text-align:center"><p class="hint">العب أول جولة وهتظهر هنا قوتك في كل فئة 💪</p></div>';
+  }else{
+    cats.forEach(function(c){
+      var v=cs[c],p=v.t?Math.round(v.c/v.t*100):0;
+      var meta=CATS_META[c]||{e:'❓'};
+      h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>'+meta.e+' '+esc(c)+'</b><span class="pill" style="font-size:12px">'+v.c+'/'+v.t+' • '+p+'٪</span></div>'+
+         '<div style="height:10px;background:#ffffff14;border-radius:99px;overflow:hidden"><div style="height:100%;width:'+p+'%;background:linear-gradient(90deg,var(--gold),#ff9a3c);border-radius:99px"></div></div></div>';
+    });
+  }
+  h+='</div>';
+  app.innerHTML=h;
+  document.getElementById('bk').onclick=home;
+}
+
 function leaderboard(){
   var lb=store.get('lb',[]);
   var rows=lb.length?'':'<p class="hint center">لسه مفيش نتائج... العب وسجّل أول نتيجة 👑</p>';
