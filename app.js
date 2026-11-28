@@ -106,7 +106,8 @@ var CATS_META={
   'تكنولوجيا':{e:'💻',d:'شركات وبرمجة وإنترنت'},
   'طبيعة وحيوان':{e:'🦁',d:'كائنات وظواهر طبيعية'},
   'معلومات عامة':{e:'💡',d:'معالم وحقائق متنوعة'},
-  'رياضيات':{e:'🧮',d:'أسئلة حساب لا تنتهي'}
+  'رياضيات':{e:'🧮',d:'أسئلة حساب لا تنتهي'},
+  'ألغاز وذكاء':{e:'🧩',d:'منطق وأنماط وأرقام'}
 };
 
 /* ===== راجع أخطاءك ===== */
@@ -200,7 +201,7 @@ function home(){
     '<div style="height:26px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
-    '<p class="sub">أكثر من 1400 سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
+    '<p class="sub">أكثر من 1500 سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
     '<div class="stats">'+
       '<div class="stat"><b>'+st.best+'</b><small>أفضل نتيجة</small></div>'+
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
@@ -260,7 +261,7 @@ function home(){
   }
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
-    var txt='🏆 تحدي المعلومات: أكثر من 1400 سؤال في 10 فئات + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
+    var txt='🏆 تحدي المعلومات: أكثر من 1500 سؤال في 11 فئة + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
     if(navigator.share){navigator.share({title:'تحدي المعلومات',text:txt,url:location.origin+location.pathname}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('✅ اتنسخ! ابعته لأصحابك')})}
   };
