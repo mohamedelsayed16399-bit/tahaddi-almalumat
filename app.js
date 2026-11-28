@@ -86,6 +86,7 @@ function home(){
       '<button class="mode" data-m="daily"><b>📅</b><h3>التحدي اليومي</h3><p>نفس الأسئلة للجميع اليوم'+(streak?' • سلسلتك: '+streak+' 🔥':'')+'</p>'+(streak?'<span class="flame">🔥 '+streak+'</span>':'')+'</button>'+
       '<button class="mode" data-m="marathon"><b>🏃</b><h3>الماراثون</h3><p>أسئلة لا تنتهي... عندك 3 قلوب فقط</p></button>'+
       '<button class="mode" data-m="blitz"><b>⚡</b><h3>بليتز ٦٠ ثانية</h3><p>دقيقة واحدة: جاوب على أكبر عدد ممكن</p></button>'+
+      '<button class="mode" data-m="tourney"><b>🏆</b><h3>البطولة</h3><p>3 جولات من فئات مختلفة والنقاط تتجمع</p></button>'+
       '<button class="mode" data-m="friends"><b>📩</b><h3>تحدي الأصدقاء</h3><p>العب جولة وابعت رابطها لمن تتحداه</p></button>'+
     '</div>'+
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
@@ -102,6 +103,7 @@ function home(){
       else if(m==='daily')startDaily();
       else if(m==='marathon')startGame({mode:'marathon',cat:'الكل'});
       else if(m==='blitz')startGame({mode:'blitz',cat:'الكل'});
+      else if(m==='tourney')startTourney();
       else if(m==='friends')pickCat('friends');
     };
   });
@@ -146,6 +148,40 @@ function pickCat(flow){
 
 /* ===== محرك الجولة ===== */
 var G=null;
+function startTourney(){
+  var cats=E.shuffle(E.ALLCATS.slice(),E.mulberry32(Date.now()));
+  var T={round:1,totalRounds:3,cats:cats,score:0,correct:0,total:0,allAnswers:[]};
+  tourneyRound(T);
+}
+function tourneyRound(T){
+  var cat=T.cats[(T.round-1)%T.cats.length];
+  var seed=Date.now()+T.round*31;
+  var qs=E.pickQuestions(cat,7,seed);
+  G={mode:'tourney',cat:cat,qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:null,fifty:true,deadline:null,T:T};
+  nextQ();
+}
+function tourneyBetween(g){
+  var T=g.T;
+  T.score+=g.score;T.correct+=g.correct;T.total+=g.qs.length;T.allAnswers=T.allAnswers.concat(g.answers);
+  if(T.round>=T.totalRounds){
+    /* نهاية البطولة: اعرض النتيجة الإجمالية */
+    G={mode:'tourneyFinal',cat:'الكل',qs:[],i:0,score:T.score,streak:0,correct:T.correct,wrong:T.total-T.correct,lives:3,answers:T.allAnswers,seed:0,ch:null,fifty:false,deadline:null,T:null};
+    G.qs=new Array(T.total); /* لحساب total في finish */
+    finish();
+    return;
+  }
+  var h='<div class="scr center">'+
+    '<div class="grade">🏆</div>'+
+    '<h2 class="title" style="font-size:28px">الجولة '+T.round+' خلصت!</h2>'+
+    '<p class="hint">نقاط الجولة: <b style="color:var(--gold)">'+g.score+'</b> • المجموع حتى الآن: <b style="color:var(--gold)">'+T.score+'</b></p>'+
+    '<p class="hint">الجولة الجاية: '+esc(T.cats[T.round%T.cats.length])+'</p>'+
+    '<div style="height:18px"></div>'+
+    '<button class="btn" id="nextR">▶️ ابدأ الجولة '+(T.round+1)+' من '+T.totalRounds+'</button>'+
+  '</div>';
+  app.innerHTML=h;
+  T.round++;
+  document.getElementById('nextR').onclick=function(){SFX.click();tourneyRound(T)};
+}
 function startGame(opt){
   var seed=opt.seed!=null?opt.seed:Date.now();
   var qs;
@@ -199,7 +235,7 @@ function renderQ(){
   app.innerHTML=
   '<div class="scr qwrap">'+
     '<div class="topbar"><button class="back" id="quit">✕</button>'+
-    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':meta.e+' '+esc(item.c))+'</div>'+
+    '<div class="h">'+(G.mode==='daily'?'📅 التحدي اليومي':G.mode==='marathon'?'🏃 الماراثون':G.mode==='blitz'?'⚡ بليتز':G.mode==='tourney'?'🏆 جولة '+G.T.round+'/3 • '+esc(item.c):meta.e+' '+esc(item.c))+'</div>'+
     '<span class="pill gold">⭐ '+G.score+'</span></div>'+
     '<div class="qmeta"><div class="dots">'+dots+'</div>'+
     '<span class="pill" style="font-size:11px">'+(item.l===1?'سهل':item.l===2?'متوسط':'صعب')+'</span>'+
@@ -285,6 +321,7 @@ function gradeFor(ratio){
 }
 function finish(){
   var g=G;G=null;
+  if(g.mode==='tourney'){tourneyBetween(g);return}
   var total=(g.mode==='marathon'||g.mode==='blitz')?g.correct+g.wrong:g.qs.length;
   var ratio=total?g.correct/total:0;
   var gr=gradeFor(ratio);
