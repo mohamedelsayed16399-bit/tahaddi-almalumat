@@ -47,12 +47,13 @@ var BADGES=[
   {id:'weekly',e:'🌍',n:'محارب الأسبوع',d:'أكمل تحدي الأسبوع',f:function(s){return s.weekly}},
   {id:'expl',e:'🧭',n:'المستكشف',d:'العب في 8 فئات مختلفة',f:function(s){return s.cats>=8}},
   {id:'vet',e:'🎖️',n:'المحارب القديم',d:'العب 50 جولة',f:function(s){return s.st.rounds>=50}},
-  {id:'share',e:'📣',n:'السفير',d:'شارك اللعبة أو نتيجتك 3 مرات',f:function(s){return s.shares>=3}}
+  {id:'share',e:'📣',n:'السفير',d:'شارك اللعبة أو نتيجتك 3 مرات',f:function(s){return s.shares>=3}},
+  {id:'clean',e:'🧼',n:'المُصحّح',d:'صحّح 10 أخطاء في جولة مراجعة واحدة',f:function(s){return s.reviewer}}
 ];
 function checkBadges(){
   var st=store.get('stats',{rounds:0,best:0});
   var fl=store.get('flags',{});
-  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0)};
+  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer};
   var un=store.get('badges',{});var changed=false;
   BADGES.forEach(function(b){
     if(!un[b.id]&&b.f(ctx)){un[b.id]=Date.now();changed=true;toast('🏅 وسام جديد: '+b.n+'!');SFX.streak()}
@@ -86,7 +87,8 @@ function confetti(n){
   }
 }
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function weekStr(){var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var first=new Date(Date.UTC(t.getUTCFullYear(),0,4));var wk=1+Math.round((t-first)/6048e5);return t.getUTCFullYear()+'-W'+wk}
+function weekStrOf(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var first=new Date(Date.UTC(t.getUTCFullYear(),0,4));var wk=1+Math.round((t-first)/6048e5);return t.getUTCFullYear()+'-W'+wk}
+function weekStr(){return weekStrOf(new Date())}
 function b64enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}
 
@@ -184,6 +186,7 @@ function home(){
     '<button class="btn ghost" id="lbBtn">👑 لوحة المتصدرين</button>'+
     '<button class="btn ghost" id="statsBtn" style="margin-top:10px">📊 إحصائياتي في كل فئة</button>'+
     '<button class="btn ghost" id="archBtn" style="margin-top:10px">🗓️ أرشيف التحدي اليومي</button>'+
+    '<button class="btn ghost" id="warchBtn" style="margin-top:10px">🌍 أرشيف الأسبوعي</button>'+
     '<button class="btn ghost" id="badgeBtn" style="margin-top:10px">🏅 أوسمتي</button>'+
     (store.get('wrongs',[]).length?'<button class="btn ghost" id="wrongBtn" style="margin-top:10px">📝 راجع أخطاءك ('+store.get('wrongs',[]).length+')</button>':'')+
     '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
@@ -207,6 +210,7 @@ function home(){
   document.getElementById('lbBtn').onclick=function(){SFX.click();leaderboard()};
   document.getElementById('statsBtn').onclick=function(){SFX.click();statsScreen()};
   document.getElementById('archBtn').onclick=function(){SFX.click();dailyArchive()};
+  document.getElementById('warchBtn').onclick=function(){SFX.click();weeklyArchive()};
   document.getElementById('badgeBtn').onclick=function(){SFX.click();badgesScreen()};
   var wb=document.getElementById('wrongBtn');if(wb)wb.onclick=function(){SFX.click();startReview()};
   checkBadges();
@@ -342,6 +346,30 @@ function dailyArchive(){
       var dd=store.get('daily',{});
       if(ds===todayStr()&&!(dd.last===todayStr()&&dd.officialDone)){startDaily();return}
       startGame({mode:'archive',cat:'الكل',qs:E.pickDaily(ds,10),seed:E.hashStr('arch'+ds)});
+    };
+  });
+}
+function weeklyArchive(){
+  var w=store.get('weekly',{week:'',score:0});
+  var names=['هذا الأسبوع','الأسبوع اللي فات','قبل أسبوعين','قبل 3 أسابيع'];
+  var rows='';
+  for(var k=0;k<4;k++){
+    var dt=new Date();dt.setDate(dt.getDate()-k*7);
+    var ws=weekStrOf(dt);
+    var isCur=(k===0);
+    var played=isCur&&w.week===ws&&w.officialDone;
+    rows+='<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><b>'+names[k]+'</b><br><small style="color:var(--mut)">'+(played?'✅ '+w.score+' نقطة (رسمي)':(isCur?'25 سؤال • محاولة رسمية واحدة':'تمرين حر • 25 سؤال'))+'</small></div>'+
+      '<button class="btn '+(played?'ghost':'vio')+'" data-w="'+ws+'" data-cur="'+(isCur?1:0)+'" style="width:auto;padding:8px 16px;font-size:13px;margin:0">'+(isCur&&!played?'العب الرسمي':'تمرين')+'</button></div>';
+  }
+  app.innerHTML='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">🌍 أرشيف التحدي الأسبوعي</div></div>'+rows+'<p class="hint">التمرين على الأسابيع السابقة لا يؤثر على نتيجتك الرسمية 🏅</p></div>';
+  document.getElementById('bk').onclick=home;
+  document.querySelectorAll('[data-w]').forEach(function(b){
+    b.onclick=function(){
+      SFX.click();
+      var ws=b.dataset.w;
+      var ww=store.get('weekly',{});
+      if(b.dataset.cur==='1'&&!(ww.week===ws&&ww.officialDone)){startWeekly();return}
+      startGame({mode:'archive',cat:'الكل',qs:E.pickWeekly(ws,25),seed:E.hashStr('warch-'+ws)});
     };
   });
 }
@@ -505,6 +533,7 @@ function finish(){
   if(g.mode==='marathon'&&g.correct>=20)fl.marathon20=true;
   if(g.mode==='tourneyFinal')fl.tourney=true;
   if(g.mode==='weekly')fl.weekly=true;
+  if(g.mode==='review'&&g.correct>=10)fl.reviewer=true;
   store.set('flags',fl);
   checkBadges();
   var oldCs=store.get('catStats',{});
