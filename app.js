@@ -85,6 +85,27 @@ function badgesScreen(){
 function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function toast(msg){var t=el('<div class="toast">'+esc(msg)+'</div>');document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+
+/* ===== الأرقام العربية المشرقية (٠١٢٣) ===== */
+var arnum=store.get('arnum',false);
+var ARD='٠١٢٣٤٥٦٧٨٩';
+function arConv(s){return s.replace(/[0-9]/g,function(d){return ARD[+d]})}
+function N(x){return arnum?arConv(String(x)):String(x)}
+function walkNums(n){
+  if(!arnum)return;
+  if(n.nodeType===3){if(/[0-9]/.test(n.data))n.data=arConv(n.data);return}
+  if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+  var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),t;
+  while(t=w.nextNode()){if(/[0-9]/.test(t.data))t.data=arConv(t.data)}
+}
+var numObs=new MutationObserver(function(muts){
+  if(!arnum)return;
+  muts.forEach(function(m){
+    if(m.type==='characterData'){var t=m.target;if(/[0-9]/.test(t.data))t.data=arConv(t.data)}
+    else{for(var i=0;i<m.addedNodes.length;i++)walkNums(m.addedNodes[i])}
+  });
+});
+numObs.observe(document.body,{childList:true,subtree:true,characterData:true});
 function confetti(n){
   var colors=['#ffc93c','#8b5cf6','#34d399','#22d3ee','#fb5f7a'];
   for(var i=0;i<(n||40);i++){
@@ -205,6 +226,7 @@ function home(){
   '<div class="scr center">'+
     '<button class="iconbtn" id="muteBtn">'+(muted?'🔇':'🔊')+'</button>'+
     '<button class="iconbtn" id="themeBtn" style="left:58px">'+(light?'🌙':'☀️')+'</button>'+
+    '<button class="iconbtn" id="numBtn" style="left:106px" title="شكل الأرقام">'+(arnum?'١٢٣':'123')+'</button>'+
     '<div style="height:26px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
@@ -279,6 +301,7 @@ function home(){
   };
   document.getElementById('muteBtn').onclick=function(){muted=!muted;store.set('mute',muted);home()};
   document.getElementById('themeBtn').onclick=function(){light=!light;store.set('light',light);document.documentElement.classList.toggle('light',light);this.textContent=light?'🌙':'☀️'};
+  document.getElementById('numBtn').onclick=function(){SFX.click();arnum=!arnum;store.set('arnum',arnum);home();toast(arnum?'الأرقام دلوقتي بالصيغة العربية ٠١٢٣':'الأرقام دلوقتي بالصيغة الإنجليزية 123')};
   var wg=document.getElementById('welcGo');if(wg)wg.onclick=function(){SFX.click();store.set('welcomed',true);home()};
   var ib=document.getElementById('installBtn');
   if(window.__deferredInstall){ib.style.display='block';ib.onclick=function(){window.__deferredInstall.prompt();window.__deferredInstall=null;ib.style.display='none'}}
@@ -552,7 +575,7 @@ function renderQ(){
     '<div class="qmeta"><div class="dots'+(G.qs.length>12?' many':'')+'">'+dots+'</div>'+
     '<span class="pill" style="font-size:11px">'+(item.l===1?'سهل':item.l===2?'متوسط':'صعب')+'</span>'+
     (G.fifty?'<button class="pill" id="fifty" style="font-size:11px;cursor:pointer;border:1px solid var(--gold);color:var(--gold);background:transparent">🪄 ٥٠/٥٠</button>':'')+
-    '<div class="timer" id="tmr"><svg width="56" height="56"><circle cx="28" cy="28" r="24" stroke="#ffffff1f" stroke-width="5" fill="none"/><circle id="ring" cx="28" cy="28" r="24" stroke="#ffc93c" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg><div class="t" id="tnum">'+TIME+'</div></div></div>'+
+    '<div class="timer" id="tmr"><svg width="56" height="56"><circle cx="28" cy="28" r="24" stroke="#ffffff1f" stroke-width="5" fill="none"/><circle id="ring" cx="28" cy="28" r="24" stroke="#ffc93c" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg><div class="t" id="tnum">'+N(Math.ceil(TIME))+'</div></div></div>'+
     '<div class="card"><div class="qtext">'+esc(item.q)+'</div>'+
     '<div id="answers"></div></div>'+
   '</div>';
@@ -585,7 +608,7 @@ function renderQ(){
     ring.setAttribute('stroke-dashoffset',String(150.8*(1-frac)));
     ring.setAttribute('stroke',frac<0.33?'#fb5f7a':'#ffc93c');
     var s=Math.ceil(left);
-    if(tnum.textContent!==String(s)){tnum.textContent=s;if(s<=5)SFX.tick()}
+    if(s!==renderQ._lastS){renderQ._lastS=s;tnum.textContent=N(s);if(s<=5)SFX.tick()}
     if(s<=5)tmr.classList.add('low');
   },100);
   function lock(){answered=true;clearInterval(iv)}
@@ -780,7 +803,7 @@ function countUp(el,to,dur){
   function step(ts){
     if(!t0)t0=ts;
     var p=Math.min(1,(ts-t0)/dur);
-    el.textContent=Math.round(to*(1-Math.pow(1-p,3)));
+    el.textContent=N(Math.round(to*(1-Math.pow(1-p,3))));
     if(p<1)requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
@@ -963,7 +986,7 @@ function shareResultImage(g,gr,total,acc){
   ctx.fillText('تحدي المعلومات',W/2,420);
   /* النقاط */
   ctx.fillStyle='#ffffff';ctx.font='bold 190px system-ui,Segoe UI,Arial';
-  ctx.fillText(String(g.score),W/2,640);
+  ctx.fillText(N(g.score),W/2,640);
   ctx.fillStyle='#b8aee0';ctx.font='34px system-ui,Segoe UI,Arial';
   ctx.fillText('نقطة',W/2,700);
   /* الفئة أو النمط */
@@ -976,13 +999,13 @@ function shareResultImage(g,gr,total,acc){
   do{ctx.font='bold '+fs+'px system-ui,Segoe UI,Arial';fs-=2}while(ctx.measureText(msg).width>W-120&&fs>22);
   ctx.fillText(msg,W/2,800);
   /* أطول سلسلة إن وُجدت */
-  if((g.maxStreak||0)>=3){ctx.fillStyle='#ffc93c';ctx.font='bold 34px system-ui,Segoe UI,Arial';ctx.fillText('🔗 أطول سلسلة: '+g.maxStreak+' إجابات ورا بعض',W/2,845)}
+  if((g.maxStreak||0)>=3){ctx.fillStyle='#ffc93c';ctx.font='bold 34px system-ui,Segoe UI,Arial';ctx.fillText('🔗 أطول سلسلة: '+N(g.maxStreak)+' إجابات ورا بعض',W/2,845)}
   /* شريط الإحصائيات */
   ctx.fillStyle='rgba(255,255,255,.08)';
   roundRect(ctx,110,860,W-220,150,28);ctx.fill();
   ctx.fillStyle='#ffc93c';ctx.font='bold 52px system-ui,Segoe UI,Arial';
-  ctx.fillText(g.correct+' / '+total,W/2-160,955);
-  ctx.fillText(acc+'%',W/2+160,955);
+  ctx.fillText(N(g.correct)+' / '+N(total),W/2-160,955);
+  ctx.fillText(N(acc)+'٪',W/2+160,955);
   ctx.fillStyle='#b8aee0';ctx.font='28px system-ui,Segoe UI,Arial';
   ctx.fillText('إجابة صحيحة',W/2-160,995);
   ctx.fillText('نسبة الإصابة',W/2+160,995);
