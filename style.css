@@ -88,7 +88,7 @@ h1.title{font-size:34px;font-weight:900;margin:8px 0 2px;background:linear-gradi
 .lb-row small{color:var(--mu)}
 input.nm{width:100%;background:#ffffff0d;border:2px solid var(--line);color:var(--tx);border-radius:14px;padding:12px;font:inherit;font-size:16px;text-align:center;margin:8px 0}
 input.nm:focus{outline:none;border-color:var(--gold)}
-.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:11px 20px;border-radius:14px;z-index:99;font-size:14px;animation:fin .25s;max-width:88%;text-align:center}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;border:1px solid var(--line);padding:11px 20px;border-radius:14px;z-index:99;font-size:14px;animation:fin .25s;max-width:88%;text-align:center}
 .vs{display:flex;align-items:center;justify-content:space-around;gap:8px;margin:12px 0}
 .vs .p{flex:1;text-align:center}
 .vs .av{font-size:44px}
@@ -161,3 +161,6 @@ html.light .avpick{background:#4336a512}
 .welc{border-color:#ffc93c55;background:linear-gradient(160deg,#2b2370,var(--card2))}
 html.light .welc{background:linear-gradient(160deg,#fff6d9,var(--card2))}
 .welc .btn{width:auto;margin:0 auto}
+
+/* الجولة 33: تباين الوضع الفاتح */
+html.light .lvlup{color:#8a5c00;background:linear-gradient(90deg,#ffd16640,#ffd16618)}
