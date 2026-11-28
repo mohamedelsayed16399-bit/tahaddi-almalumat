@@ -75,5 +75,16 @@ function pickDaily(dateStr,n){
   return shuffle(out,rnd);
 }
 
-window.ENGINE={mulberry32:mulberry32,hashStr:hashStr,shuffle:shuffle,genMath:genMath,pickQuestions:pickQuestions,pickDaily:pickDaily,ALLCATS:ALLCATS};
+function weeklySeed(weekStr){return 'weekly-'+weekStr}
+
+function pickWeekly(weekStr,n){
+  var rnd=mulberry32(hashStr(weeklySeed(weekStr)));
+  var out=pickBalanced(ALLCATS,n,rnd,[2,3]);
+  if(out.length<n){var extra=pickBalanced(ALLCATS,n-out.length,rnd);out=out.concat(extra)}
+  var m=genMath(rnd,3);
+  if(out.length)out[out.length-1]=m;
+  return shuffle(out,rnd);
+}
+
+window.ENGINE={mulberry32:mulberry32,hashStr:hashStr,shuffle:shuffle,genMath:genMath,pickQuestions:pickQuestions,pickDaily:pickDaily,pickWeekly:pickWeekly,ALLCATS:ALLCATS};
 })();
