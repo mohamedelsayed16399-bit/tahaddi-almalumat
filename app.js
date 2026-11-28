@@ -48,12 +48,13 @@ var BADGES=[
   {id:'expl',e:'🧭',n:'المستكشف',d:'العب في 8 فئات مختلفة',f:function(s){return s.cats>=8}},
   {id:'vet',e:'🎖️',n:'المحارب القديم',d:'العب 50 جولة',f:function(s){return s.st.rounds>=50}},
   {id:'share',e:'📣',n:'السفير',d:'شارك اللعبة أو نتيجتك 3 مرات',f:function(s){return s.shares>=3}},
-  {id:'clean',e:'🧼',n:'المُصحّح',d:'صحّح 10 أخطاء في جولة مراجعة واحدة',f:function(s){return s.reviewer}}
+  {id:'clean',e:'🧼',n:'المُصحّح',d:'صحّح 10 أخطاء في جولة مراجعة واحدة',f:function(s){return s.reviewer}},
+  {id:'qotd5',e:'📆',n:'المثابر',d:'سلسلة سؤال اليوم 5 أيام متتالية',f:function(s){return s.qotdStreak>=5}}
 ];
 function checkBadges(){
   var st=store.get('stats',{rounds:0,best:0});
   var fl=store.get('flags',{});
-  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer};
+  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer,qotdStreak:(store.get('qotd',{}).streak||0)};
   var un=store.get('badges',{});var changed=false;
   BADGES.forEach(function(b){
     if(!un[b.id]&&b.f(ctx)){un[b.id]=Date.now();changed=true;toast('🏅 وسام جديد: '+b.n+'!');SFX.streak()}
@@ -260,6 +261,8 @@ function pickCat(flow){
   cats.forEach(function(c){
     var meta=CATS_META[c]||{e:'❓',d:''};
     var n=(c==='رياضيات')?'∞':(c==='الكل'?QB.q.length+'+':QB.q.filter(function(x){return x.c===c}).length);
+    var bcv=store.get('bestCat',{})[c];
+    if(bcv)n+=' • أفضل: '+bcv;
     var mhtml='';
     if(c!=='الكل'){
       var m=mastery(cs[c]?cs[c].c:0);
@@ -593,6 +596,11 @@ function finish(){
     cs[c].t++;if(a.ok)cs[c].c++;
   });
   store.set('catStats',cs);
+  /* أفضل نتيجة لكل فئة */
+  if((g.mode==='quick'||g.mode==='friends')&&g.cat&&g.cat!=='الكل'&&g.cat!=='رياضيات'){
+    var bc=store.get('bestCat',{});
+    if(!bc[g.cat]||g.score>bc[g.cat]){bc[g.cat]=g.score;store.set('bestCat',bc)}
+  }
   /* سجل الأسئلة المخطوء فيها: الصح يشيلها والغلط يضيفها */
   var wrongSet={};
   store.get('wrongs',[]).forEach(function(id){wrongSet[id]=1});
