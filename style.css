@@ -118,3 +118,7 @@ input.nm:focus{outline:none;border-color:var(--gold)}
 .mchip{font-size:11px;font-weight:700;color:var(--gold);background:#ffd1661f;border:1px solid #ffd16644;border-radius:99px;padding:2px 8px;white-space:nowrap}
 .mbar{flex:1;height:6px;background:#ffffff14;border-radius:99px;overflow:hidden}
 .mbar>div{height:100%;background:linear-gradient(90deg,var(--gold),#ff9a3c);border-radius:99px;transition:width .4s}
+
+/* ===== الجولة 15: احتفال ترقية المستوى ===== */
+.lvlup{background:linear-gradient(90deg,#ffd16626,#ffd1660d);border:1px solid #ffd16655;color:var(--gold);font-weight:800;font-size:15px;border-radius:14px;padding:10px 14px;margin:10px auto;max-width:320px;animation:lvlup-pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lvlup-pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}

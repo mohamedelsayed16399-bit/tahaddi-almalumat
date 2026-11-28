@@ -456,13 +456,23 @@ function finish(){
   if(g.mode==='weekly')fl.weekly=true;
   store.set('flags',fl);
   checkBadges();
-  var cs=store.get('catStats',{});
+  var oldCs=store.get('catStats',{});
+  var lvlBefore={};
+  g.answers.forEach(function(a){var c=a.c||'أخرى';if(!(c in lvlBefore))lvlBefore[c]=mastery(oldCs[c]?oldCs[c].c:0).i});
+  var cs=oldCs;
   g.answers.forEach(function(a){
     var c=a.c||'أخرى';
     if(!cs[c])cs[c]={c:0,t:0};
     cs[c].t++;if(a.ok)cs[c].c++;
   });
   store.set('catStats',cs);
+  /* ترقيات مستوى الإتقان في الجولة دي */
+  var lvlUps=[];
+  Object.keys(lvlBefore).forEach(function(c){
+    if(!cs[c])return;
+    var now=mastery(cs[c].c);
+    if(now.i>lvlBefore[c])lvlUps.push({c:c,m:now});
+  });
   /* التحدي اليومي */
   var dailyNote='';
   if(g.mode==='daily'){
@@ -482,6 +492,7 @@ function finish(){
     dailyNote='<p class="dailylock">🌍 نتيجة رسمية لتحدي هذا الأسبوع 🏅</p>';
   }
   if(ratio>=0.6){confetti(ratio>=0.9?80:40);SFX.win()}else if(ratio<0.4){SFX.lose()}
+  if(lvlUps.length){setTimeout(function(){confetti(50);SFX.streak()},450);vibrate([40,40,40])}
   var starsHtml='★'.repeat(stars)+'<span style="opacity:.25">'+'★'.repeat(3-stars)+'</span>';
   var acc=Math.round(ratio*100);
   var review='';
@@ -493,6 +504,7 @@ function finish(){
     '<div class="resmsg">'+gr.m+'</div>'+
     '<div class="stars">'+starsHtml+'</div>'+
     (isBest?'<p class="dailylock">🎉 رقم قياسي جديد ليك!</p>':'')+
+    lvlUps.map(function(u){return '<p class="lvlup">⬆️ مستواك في "'+esc(u.c)+'" اترقى لـ '+u.m.e+' '+u.m.n+'!</p>'}).join('')+
     dailyNote+
     '<p class="hint">أجبت صح على '+g.correct+' من '+total+' ('+acc+'%)'+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
   if(g.ch){
