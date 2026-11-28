@@ -105,6 +105,43 @@ var CATS_META={
   'رياضيات':{e:'🧮',d:'أسئلة حساب لا تنتهي'}
 };
 
+/* ===== سؤال اليوم ===== */
+function qotdItem(){
+  var rnd=E.mulberry32(E.hashStr('qotd-'+todayStr()));
+  var item=QB.q[Math.floor(rnd()*QB.q.length)];
+  var opts=E.shuffle([item.a].concat(item.w).slice(0,4),rnd);
+  return {item:item,opts:opts};
+}
+function qotdHtml(){
+  var st=store.get('qotd',{date:'',pick:'',ok:false});
+  var q=qotdItem();
+  var answered=st.date===todayStr();
+  var h='<div class="card qotd"><div class="qotd-head">❓ سؤال اليوم <small style="color:var(--mut);font-weight:400">• نفس السؤال للجميع</small></div><div class="qotd-q">'+esc(q.item.q)+'</div>';
+  q.opts.forEach(function(o){
+    var cls='qotd-opt';
+    if(answered){
+      if(o===q.item.a)cls+=' ok';
+      else if(o===st.pick)cls+=' bad';
+      else cls+=' dim';
+    }
+    h+='<button class="'+cls+'" data-o="'+esc(o)+'"'+(answered?' disabled':'')+'>'+esc(o)+'</button>';
+  });
+  if(answered)h+='<div class="hint" style="margin-top:8px">'+(st.ok?'✅ إجابة صحيحة! ارجع بكرة لسؤال جديد':'❌ الإجابة الصحيحة هي: '+esc(q.item.a)+' • سؤال جديد بكرة')+'</div>';
+  h+='</div>';
+  return h;
+}
+function bindQotd(){
+  document.querySelectorAll('.qotd-opt').forEach(function(b){
+    b.onclick=function(){
+      var q=qotdItem();var pick=b.dataset.o;var ok=pick===q.item.a;
+      store.set('qotd',{date:todayStr(),pick:pick,ok:ok});
+      if(ok){SFX.ok();vibrate(30)}else{SFX.bad();vibrate(80)}
+      home();
+      setTimeout(function(){var c=document.querySelector('.qotd');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},60);
+    };
+  });
+}
+
 /* ===== الشاشة الرئيسية ===== */
 function home(){
   var st=store.get('stats',{rounds:0,best:0,correct:0,total:0});
@@ -124,6 +161,7 @@ function home(){
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
       '<div class="stat"><b>'+(st.total?Math.round(st.correct/st.total*100):0)+'٪</b><small>نسبة الإصابة</small></div>'+
     '</div>'+
+    qotdHtml()+
     '<div class="modes">'+
       '<button class="mode" data-m="quick"><b>⚡</b><h3>تحدي سريع</h3><p>أسئلة بفئة وعدد تختارهما والوقت يجري</p></button>'+
       '<button class="mode" data-m="daily"><b>📅</b><h3>التحدي اليومي</h3><p>نفس الأسئلة للجميع اليوم'+(streak?' • سلسلتك: '+streak+' 🔥':'')+'</p>'+(streak?'<span class="flame">🔥 '+streak+'</span>':'')+'</button>'+
@@ -154,6 +192,7 @@ function home(){
       else if(m==='friends')pickCat('friends');
     };
   });
+  bindQotd();
   document.getElementById('lbBtn').onclick=function(){SFX.click();leaderboard()};
   document.getElementById('statsBtn').onclick=function(){SFX.click();statsScreen()};
   document.getElementById('archBtn').onclick=function(){SFX.click();dailyArchive()};

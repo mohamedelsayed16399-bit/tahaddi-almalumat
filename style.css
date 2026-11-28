@@ -122,3 +122,14 @@ input.nm:focus{outline:none;border-color:var(--gold)}
 /* ===== الجولة 15: احتفال ترقية المستوى ===== */
 .lvlup{background:linear-gradient(90deg,#ffd16626,#ffd1660d);border:1px solid #ffd16655;color:var(--gold);font-weight:800;font-size:15px;border-radius:14px;padding:10px 14px;margin:10px auto;max-width:320px;animation:lvlup-pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes lvlup-pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+
+/* ===== الجولة 16: سؤال اليوم ===== */
+.qotd{margin:0 0 14px}
+.qotd-head{font-weight:800;color:var(--gold);margin-bottom:8px;font-size:15px}
+.qotd-q{font-size:16px;font-weight:700;margin-bottom:10px;line-height:1.6}
+.qotd-opt{display:block;width:100%;text-align:right;background:#ffffff0d;border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit}
+.qotd-opt:not(:disabled):hover{border-color:var(--gold)}
+.qotd-opt:disabled{cursor:default}
+.qotd-opt.ok{background:#22c55e26;border-color:#22c55e;color:#7ef0a8;font-weight:700}
+.qotd-opt.bad{background:#ef444426;border-color:#ef4444;color:#fca5a5}
+.qotd-opt.dim{opacity:.45}
