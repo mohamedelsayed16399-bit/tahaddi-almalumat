@@ -125,10 +125,11 @@ function qotdItem(){
   return {item:item,opts:opts};
 }
 function qotdHtml(){
-  var st=store.get('qotd',{date:'',pick:'',ok:false});
+  var st=store.get('qotd',{date:'',pick:'',ok:false,streak:0});
   var q=qotdItem();
   var answered=st.date===todayStr();
-  var h='<div class="card qotd"><div class="qotd-head">❓ سؤال اليوم <small style="color:var(--mut);font-weight:400">• نفس السؤال للجميع</small></div><div class="qotd-q">'+esc(q.item.q)+'</div>';
+  var streakN=st.streak||0;
+  var h='<div class="card qotd"><div class="qotd-head">❓ سؤال اليوم <small style="color:var(--mut);font-weight:400">• نفس السؤال للجميع</small>'+(streakN>=2?'<span class="flame" style="position:static;margin-right:8px">🔥 '+streakN+'</span>':'')+'</div><div class="qotd-q">'+esc(q.item.q)+'</div>';
   q.opts.forEach(function(o){
     var cls='qotd-opt';
     if(answered){
@@ -146,8 +147,15 @@ function bindQotd(){
   document.querySelectorAll('.qotd-opt').forEach(function(b){
     b.onclick=function(){
       var q=qotdItem();var pick=b.dataset.o;var ok=pick===q.item.a;
-      store.set('qotd',{date:todayStr(),pick:pick,ok:ok});
-      if(ok){SFX.ok();vibrate(30)}else{SFX.bad();vibrate(80)}
+      var prev=store.get('qotd',{date:'',pick:'',ok:false,streak:0});
+      var streak=prev.streak||0;
+      if(ok){
+        var y=new Date();y.setDate(y.getDate()-1);
+        var ystr=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+        streak=(prev.lastOk===ystr)?streak+1:(prev.lastOk===todayStr()?streak:1);
+      }
+      store.set('qotd',{date:todayStr(),pick:pick,ok:ok,streak:streak,lastOk:ok?todayStr():prev.lastOk});
+      if(ok){SFX.ok();vibrate(30);if(streak>=2)setTimeout(function(){toast('🔥 سلسلة سؤال اليوم: '+streak+' يوم!')},700)}else{SFX.bad();vibrate(80)}
       home();
       setTimeout(function(){var c=document.querySelector('.qotd');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},60);
     };
