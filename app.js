@@ -56,12 +56,13 @@ var BADGES=[
   {id:'sniper',e:'🎯',n:'قناص الدقة',d:'دقة 90% أو أكتر بعد 50 إجابة',f:function(s){return s.st.total>=50&&s.st.correct/s.st.total>=0.9}},
   {id:'r100',e:'💎',n:'المئوية',d:'العب 100 جولة',f:function(s){return s.st.rounds>=100}},
   {id:'blitz15',e:'⚡',n:'أسرع من البرق',d:'15 إجابة صح في جولة بليتز واحدة',f:function(s){return s.blitz15}},
-  {id:'expert2k',e:'😈',n:'عبقري الخبراء',d:'سجل 2000 نقطة في تحدي الخبراء',f:function(s){return s.expert2k}}
+  {id:'expert2k',e:'😈',n:'عبقري الخبراء',d:'سجل 2000 نقطة في تحدي الخبراء',f:function(s){return s.expert2k}},
+  {id:'streak10',e:'🔗',n:'سلسلة ذهبية',d:'10 إجابات صح ورا بعض في جولة واحدة',f:function(s){return s.streak10flag}}
 ];
 function checkBadges(){
   var st=store.get('stats',{rounds:0,best:0});
   var fl=store.get('flags',{});
-  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer,qotdStreak:(store.get('qotd',{}).streak||0),puzzCorrect:(store.get('catStats',{})['ألغاز وذكاء']||{c:0}).c,blitz15:!!fl.blitz15,expert2k:!!fl.expert2k};
+  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer,qotdStreak:(store.get('qotd',{}).streak||0),puzzCorrect:(store.get('catStats',{})['ألغاز وذكاء']||{c:0}).c,blitz15:!!fl.blitz15,expert2k:!!fl.expert2k,streak10flag:!!fl.streak10};
   var un=store.get('badges',{});var changed=false;
   BADGES.forEach(function(b){
     if(!un[b.id]&&b.f(ctx)){un[b.id]=Date.now();changed=true;toast('🏅 وسام جديد: '+b.n+'!');SFX.streak()}
@@ -596,7 +597,7 @@ function renderQ(){
   }
   function score(ok){
     if(!ok){G.streak=0;G.wrong++;return 0}
-    G.streak++;G.correct++;
+    G.streak++;G.correct++;if(G.streak>(G.maxStreak||0))G.maxStreak=G.streak;
     var tb=Math.round(left/TIME*100);
     var sb=Math.min(G.streak,10)*5;
     var pts=100+tb+sb;
@@ -641,6 +642,7 @@ function finish(){
   /* إحصائيات */
   var st=store.get('stats',{rounds:0,best:0,correct:0,total:0});
   st.rounds++;st.correct+=g.correct;st.total+=total;
+  st.maxStreak=Math.max(st.maxStreak||0,g.maxStreak||0);
   var isBest=g.score>st.best;if(isBest)st.best=g.score;
   store.set('stats',st);
   var hist=store.get('hist',[]);
@@ -655,6 +657,7 @@ function finish(){
   if(g.mode==='review'&&g.correct>=10)fl.reviewer=true;
   if(g.mode==='blitz'&&g.correct>=15)fl.blitz15=true;
   if(g.mode==='expert'&&g.score>=2000)fl.expert2k=true;
+  if((g.maxStreak||0)>=10)fl.streak10=true;
   store.set('flags',fl);
   checkBadges();
   var oldCs=store.get('catStats',{});
@@ -731,7 +734,7 @@ function finish(){
     (catRecord?'<p class="dailylock">🏅 أعلى نتيجة ليك في "'+esc(g.cat)+'" لحد دلوقتي!</p>':'')+
     lvlUps.map(function(u){return '<p class="lvlup">⬆️ مستواك في "'+esc(u.c)+'" اترقى لـ '+u.m.e+' '+u.m.n+'!</p>'}).join('')+
     dailyNote+
-    '<p class="hint">أجبت صح على '+g.correct+' من '+total+' ('+acc+'%)'+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
+    '<p class="hint">أجبت صح على '+g.correct+' من '+total+' ('+acc+'%)'+((g.maxStreak||0)>=3?' • 🔗 أطول سلسلة: '+g.maxStreak:'')+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
   if(g.ch){
     h+='<div id="compare"></div>'+
        '<button class="btn" id="revenge">⚔️ ردّ التحدي على '+esc(g.ch.n||'متحديك')+'</button><div style="height:9px"></div>';
@@ -804,7 +807,7 @@ function statsScreen(){
   var st=store.get('stats',{rounds:0,best:0,correct:0,total:0});
   var cats=Object.keys(cs).sort(function(a,b){return cs[b].t-cs[a].t});
   var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">📊 إحصائياتي</div></div>';
-  h+='<div class="card" style="text-align:center"><b style="font-size:32px;color:var(--gold)">'+st.best+'</b><div class="hint">أفضل نتيجة • '+st.rounds+' جولة • '+(st.total?Math.round(st.correct/st.total*100):0)+'٪ إصابة عامة</div></div>';
+  h+='<div class="card" style="text-align:center"><b style="font-size:32px;color:var(--gold)">'+st.best+'</b><div class="hint">أفضل نتيجة • '+st.rounds+' جولة'+((st.maxStreak||0)>=3?' • 🔗 أطول سلسلة: '+st.maxStreak:'')+' • '+(st.total?Math.round(st.correct/st.total*100):0)+'٪ إصابة عامة</div></div>';
   var hist=store.get('hist',[]);
   if(hist.length>=2){
     var mx=Math.max.apply(null,hist.map(function(x){return x.s}))||1;
