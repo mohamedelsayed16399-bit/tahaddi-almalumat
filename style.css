@@ -133,3 +133,9 @@ input.nm:focus{outline:none;border-color:var(--gold)}
 .qotd-opt.ok{background:#22c55e26;border-color:#22c55e;color:#7ef0a8;font-weight:700}
 .qotd-opt.bad{background:#ef444426;border-color:#ef4444;color:#fca5a5}
 .qotd-opt.dim{opacity:.45}
+
+/* ===== الجولة 22: مهام اليوم ===== */
+.tasks{margin:0 0 14px}
+.task{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.task .tick{font-size:15px}
+.task .tn.done{text-decoration:line-through;opacity:.6}

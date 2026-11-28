@@ -163,6 +163,28 @@ function bindQotd(){
   });
 }
 
+/* ===== مهام اليوم ===== */
+function todayPts(){var t=store.get('today',{date:'',pts:0});return t.date===todayStr()?(t.pts||0):0}
+function dailyTasks(){
+  var q=store.get('qotd',{date:''});
+  var d=store.get('daily',{last:''});
+  return [
+    {e:'❓',n:'جاوب على سؤال اليوم',ok:q.date===todayStr()},
+    {e:'📅',n:'العب التحدي اليومي',ok:d.last===todayStr()&&!!d.officialDone},
+    {e:'⭐',n:'اكسب 500 نقطة النهارده',ok:todayPts()>=500,prog:Math.min(500,todayPts())+'/500'}
+  ];
+}
+function tasksHtml(){
+  var ts=dailyTasks();
+  var done=ts.filter(function(t){return t.ok}).length;
+  var h='<div class="card tasks"><div class="qotd-head">🎯 مهام النهارده <small style="color:var(--mut);font-weight:400">'+done+'/3</small></div>';
+  ts.forEach(function(t){
+    h+='<div class="task"><span class="tick">'+(t.ok?'✅':'⬜')+'</span><span class="tn'+(t.ok?' done':'')+'">'+t.n+(t.prog&&!t.ok?' <small style="color:var(--mut)">'+t.prog+'</small>':'')+'</span></div>';
+  });
+  h+='</div>';
+  return h;
+}
+
 /* ===== الشاشة الرئيسية ===== */
 function home(){
   var st=store.get('stats',{rounds:0,best:0,correct:0,total:0});
@@ -183,6 +205,7 @@ function home(){
       '<div class="stat"><b>'+(st.total?Math.round(st.correct/st.total*100):0)+'٪</b><small>نسبة الإصابة</small></div>'+
     '</div>'+
     qotdHtml()+
+    tasksHtml()+
     '<div class="modes">'+
       '<button class="mode" data-m="quick"><b>⚡</b><h3>تحدي سريع</h3><p>أسئلة بفئة وعدد تختارهما والوقت يجري</p></button>'+
       '<button class="mode" data-m="daily"><b>📅</b><h3>التحدي اليومي</h3><p>نفس الأسئلة للجميع اليوم'+(streak?' • سلسلتك: '+streak+' 🔥':'')+'</p>'+(streak?'<span class="flame">🔥 '+streak+'</span>':'')+'</button>'+
@@ -225,6 +248,12 @@ function home(){
   document.getElementById('badgeBtn').onclick=function(){SFX.click();badgesScreen()};
   var wb=document.getElementById('wrongBtn');if(wb)wb.onclick=function(){SFX.click();startReview()};
   checkBadges();
+  var tsAll=dailyTasks().every(function(t){return t.ok});
+  var td=store.get('tasksDone',{date:''});
+  if(tsAll&&td.date!==todayStr()){
+    store.set('tasksDone',{date:todayStr()});
+    setTimeout(function(){confetti(50);toast('🎉 خلّصت كل مهام النهارده! بطل')},400);
+  }
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
     var txt='🏆 تحدي المعلومات: أكثر من 1400 سؤال في 10 فئات + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
@@ -596,6 +625,10 @@ function finish(){
     cs[c].t++;if(a.ok)cs[c].c++;
   });
   store.set('catStats',cs);
+  /* نقاط النهارده لمهام اليوم */
+  var tp=store.get('today',{date:'',pts:0});
+  if(tp.date!==todayStr())tp={date:todayStr(),pts:0};
+  tp.pts=(tp.pts||0)+g.score;store.set('today',tp);
   /* أفضل نتيجة لكل فئة */
   if((g.mode==='quick'||g.mode==='friends')&&g.cat&&g.cat!=='الكل'&&g.cat!=='رياضيات'){
     var bc=store.get('bestCat',{});
