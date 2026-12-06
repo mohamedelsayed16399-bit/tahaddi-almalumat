@@ -83,7 +83,7 @@ function badgesScreen(){
 
 /* ===== أدوات ===== */
 function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function toast(msg){var t=el('<div class="toast">'+esc(msg)+'</div>');document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
 
 /* ===== الأرقام العربية المشرقية (٠١٢٣) ===== */
@@ -267,7 +267,7 @@ function home(){
     '<button class="btn ghost" id="archBtn" style="margin-top:10px">🗓️ أرشيف التحدي اليومي</button>'+
     '<button class="btn ghost" id="warchBtn" style="margin-top:10px">🌍 أرشيف الأسبوعي</button>'+
     '<button class="btn ghost" id="badgeBtn" style="margin-top:10px">🏅 أوسمتي</button>'+
-    '<button class="btn ghost" id="meBtn" style="margin-top:10px">😀 شخصيتك: '+store.get('avatar','🧑')+' '+esc(store.get('name','زائر'))+'</button>'+
+    '<button class="btn ghost" id="meBtn" style="margin-top:10px">😀 شخصيتك: '+esc(store.get('avatar','🧑'))+' '+esc(store.get('name','زائر'))+'</button>'+
     (store.get('wrongs',[]).length?'<button class="btn ghost" id="wrongBtn" style="margin-top:10px">📝 راجع أخطاءك ('+store.get('wrongs',[]).length+')</button>':'')+
     '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
     '<button class="btn ghost install" id="installBtn" style="margin-top:10px">📲 ثبّت اللعبة على هاتفك</button>'+
@@ -825,7 +825,7 @@ function renderCompare(g){
   var win=g.score>g.ch.sc,draw=g.score===g.ch.sc;
   document.getElementById('compare').innerHTML=
   '<div class="winban pop '+(draw?'d':(win?'w':'l'))+'">'+(draw?'🤝 تعادل!':(win?'🎉 كسبت التحدي!':'😤 صاحبك كسبك... ردّ عليه!'))+'</div>'+
-  '<div class="vs"><div class="p'+(win?' win':'')+'"><div class="av">'+myAv+'</div><div class="nm">'+esc(myName)+'</div><div class="sc" id="vsMy">0</div></div>'+
+  '<div class="vs"><div class="p'+(win?' win':'')+'"><div class="av">'+esc(myAv)+'</div><div class="nm">'+esc(myName)+'</div><div class="sc" id="vsMy">0</div></div>'+
   '<div class="x">VS</div>'+
   '<div class="p'+(draw?'':(win?'':' win'))+'"><div class="av">🦸</div><div class="nm">'+esc(g.ch.n||'متحديك')+'</div><div class="sc" id="vsCh">0</div></div></div>'+
   (draw?'':'<div class="hint" style="text-align:center">الفرق: '+Math.abs(g.score-g.ch.sc)+' نقطة</div>');
@@ -922,7 +922,7 @@ function leaderboard(){
   var rows=lb.length?'':'<p class="hint center">لسه مفيش نتائج... العب وسجّل أول نتيجة 👑</p>';
   var myName=store.get('name','');
   lb.slice(0,20).forEach(function(r,i){
-    rows+='<div class="lb-row'+(r.n===myName?' me':'')+'"><div class="rank">'+(i+1)+'</div><div class="nm">'+(r.av||'🧑')+' '+esc(r.n)+' <small>• '+r.m+' • '+r.d+'</small></div><div class="sc">'+r.s+'</div></div>';
+    rows+='<div class="lb-row'+(r.n===myName?' me':'')+'"><div class="rank">'+(i+1)+'</div><div class="nm">'+esc(r.av||'🧑')+' '+esc(r.n)+' <small>• '+esc(r.m)+' • '+esc(r.d)+'</small></div><div class="sc">'+r.s+'</div></div>';
   });
   app.innerHTML='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">👑 لوحة المتصدرين (على جهازك)</div></div>'+
   '<div class="card">'+rows+'</div>'+
