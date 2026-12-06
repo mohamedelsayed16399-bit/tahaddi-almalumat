@@ -41,7 +41,7 @@ h1.title{font-size:34px;font-weight:900;margin:8px 0 2px;background:linear-gradi
 .cat span{font-weight:700;font-size:14px}
 .cat small{color:var(--mu);font-size:11px;display:block}
 .topbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.topbar .back{background:#ffffff12;border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:7px 12px;font:inherit;cursor:pointer;font-size:14px}
+.topbar .back{min-width:44px;min-height:44px;background:#ffffff12;border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:7px 12px;font:inherit;cursor:pointer;font-size:14px}
 .topbar .h{flex:1;text-align:center;font-weight:800;font-size:15px;color:var(--mu)}
 .pill{background:#ffffff12;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
 .pill.gold{color:var(--gold);border-color:#ffc93c55}
@@ -142,7 +142,7 @@ input.nm:focus{outline:none;border-color:var(--gold)}
 .task .tick{font-size:15px}
 .task .tn.done{text-decoration:line-through;opacity:.6}
 /* الجولة 24: الوضع الفاتح */
-html.light{--bg:#f4f1ff;--bg2:#e8e3ff;--card:#ffffff;--card2:#efeaff;--line:#46379a26;--tx:#241f4d;--mu:#6059a0}
+html.light{--gold:#9a5b00;--ok:#0f8a5f;--bad:#d62f4f;--bg:#f4f1ff;--bg2:#e8e3ff;--card:#ffffff;--card2:#efeaff;--line:#46379a26;--tx:#241f4d;--mu:#6059a0}
 html.light body{background:radial-gradient(1200px 800px at 80% -10%,#d6ccff 0%,var(--bg) 55%) fixed,var(--bg)}
 html.light #bgfx{opacity:.2}
 html.light .card,html.light .mode,html.light .cat{box-shadow:0 10px 26px #3f34a21c}
