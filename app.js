@@ -641,6 +641,14 @@ function renderQ(){
     var sb=Math.min(G.streak,10)*5;
     var pts=100+tb+sb;
     if(G.mode==='expert')pts=Math.round(pts*1.5);
+    var MS={3:['🔥 سلسلة ٣!',25],5:['⚡ سلسلة ٥! مكافأة',50],7:['🚀 سلسلة ٧! مكافأة',75],10:['👑 سلسلة ١٠! أسطوري',100]};
+    var ms=MS[G.streak];
+    if(ms){
+      var bonusOk=['quick','marathon','blitz','tourney','expert','zen'].indexOf(G.mode)>-1;
+      if(bonusOk)pts+=ms[1];
+      var bn=el('<div class="combo">'+ms[0]+(bonusOk?' +'+N(ms[1]):'')+'</div>');document.querySelector('.qwrap').appendChild(bn);
+      setTimeout(function(){bn.remove()},1500);
+    }
     G.score+=pts;
     var sf=el('<div class="scorefloat">+'+pts+'</div>');document.querySelector('.qwrap').appendChild(sf);
     return pts;
