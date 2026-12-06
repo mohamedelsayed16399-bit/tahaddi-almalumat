@@ -467,7 +467,7 @@ function startGame(opt){
     if(difPool.length>=5)qs=E.shuffle(difPool.slice(),E.mulberry32((typeof seed==='string'?E.hashStr(seed):seed)+opt.dif*991)).slice(0,Math.min(qs.length,difPool.length));
     else toast('مفيش أسئلة كفاية بالمستوى ده في الفئة دي، هتلعب مختلط 😅');
   }
-  G={mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'||opt.mode==='archive'||opt.mode==='review'||opt.mode==='zen'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
+  G={swapLeft:(opt.mode==='quick'||opt.mode==='zen'||opt.mode==='marathon')?1:0,mode:opt.mode,cat:opt.cat||'الكل',qs:qs,i:0,score:0,streak:0,correct:0,wrong:0,lives:3,answers:[],seed:seed,ch:opt.ch||null,fifty:(opt.mode==='quick'||opt.mode==='marathon'||opt.mode==='archive'||opt.mode==='review'||opt.mode==='zen'),deadline:opt.mode==='blitz'?Date.now()+60000:null};
   nextQ();
 }
 
@@ -587,6 +587,7 @@ function renderQ(){
     '<span class="pill gold">⭐ '+G.score+'</span></div>'+
     '<div class="qmeta"><div class="dots'+(G.qs.length>12?' many':'')+'">'+dots+'</div>'+
     '<span class="pill" style="font-size:11px">'+(item.l===1?'سهل':item.l===2?'متوسط':'صعب')+'</span>'+
+    ((G.swapLeft>0)?'<button class="pill" id="swapq" style="font-size:11px;cursor:pointer;border:1px solid var(--cyan);color:var(--cyan);background:transparent">🔄 بدّل السؤال</button>':'')+
     (G.fifty?'<button class="pill" id="fifty" style="font-size:11px;cursor:pointer;border:1px solid var(--gold);color:var(--gold);background:transparent">🪄 ٥٠/٥٠</button>':'')+
     '<div class="timer" id="tmr"><svg width="56" height="56"><circle cx="28" cy="28" r="24" stroke="#ffffff1f" stroke-width="5" fill="none"/><circle id="ring" cx="28" cy="28" r="24" stroke="#ffc93c" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg><div class="t" id="tnum">'+N(Math.ceil(TIME))+'</div></div></div>'+
     '<div class="card"><div class="qtext">'+esc(item.q)+'</div>'+
@@ -602,6 +603,15 @@ function renderQ(){
     b.onclick=function(){answer(idx===0,b)};
     box.appendChild(b);
   });
+  var swapBtn=document.getElementById('swapq');
+  if(swapBtn){swapBtn.onclick=function(){
+    if(answered||!(G.swapLeft>0))return;
+    var used={};G.qs.forEach(function(x){used[x.id]=1});
+    var pool=QB.q.filter(function(x){return !used[x.id]&&(G.cat==='الكل'||x.c===item.c)&&x.l===item.l});
+    if(!pool.length){toast('مفيش سؤال بديل متاح');return}
+    var nq=pool[Math.floor(Math.random()*pool.length)];
+    G.qs[G.i]=nq;G.swapLeft=0;SFX.click();lock();renderQ();
+  }}
   var fiftyBtn=document.getElementById('fifty');
   if(fiftyBtn){fiftyBtn.onclick=function(){
     if(answered||!G.fifty)return;G.fifty=false;SFX.click();
