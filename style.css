@@ -101,7 +101,7 @@ input.nm:focus{outline:none;border-color:var(--gold)}
 .winban.w{background:#34d39922;border:1px solid var(--ok);color:var(--ok)}
 .winban.l{background:#fb5f7a18;border:1px solid var(--bad);color:var(--bad)}
 .winban.d{background:#ffffff10;border:1px solid var(--line)}
-.iconbtn{position:absolute;top:10px;left:10px;background:#ffffff10;border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:7px 11px;font-size:16px;cursor:pointer;z-index:5}
+.iconbtn{position:absolute;top:10px;left:10px;min-width:44px;min-height:44px;background:#ffffff10;border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:7px 11px;font-size:16px;cursor:pointer;z-index:5}
 .confetti{position:fixed;top:-10px;width:10px;height:14px;z-index:98;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 .hint{color:var(--mu);font-size:12.5px;line-height:1.8}
@@ -153,8 +153,8 @@ html.light .ans{border-color:var(--line)}
 .hchart{display:flex;align-items:flex-end;gap:4px;height:96px;padding:12px 2px 2px}
 .hbar{flex:1;min-width:8px;background:linear-gradient(180deg,var(--gold),#ff9d3c);border-radius:5px 5px 0 0;min-height:5px}
 /* الجولة 29: اختيار الشخصية */
-.avgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:10px}
-.avpick{background:#ffffff10;border:2px solid transparent;border-radius:12px;font-size:22px;padding:8px 0;cursor:pointer}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin-top:10px}
+.avpick{min-height:48px;background:#ffffff10;border:2px solid transparent;border-radius:12px;font-size:22px;padding:8px 0;cursor:pointer}
 html.light .avpick{background:#4336a512}
 .avpick.sel{border-color:var(--gold);background:#ffc93c22}
 .in{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#ffffff0d;color:var(--tx);text-align:center}
@@ -172,3 +172,4 @@ html.light .lvlup{color:#8a5c00;background:linear-gradient(90deg,#ffd16640,#ffd1
 .vs .p.win .av{transform:scale(1.15)}
 .winban.pop{animation:popin .45s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes popin{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+button.pill{min-height:40px}

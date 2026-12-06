@@ -240,7 +240,7 @@ function home(){
     '<button class="iconbtn" id="muteBtn">'+(muted?'🔇':'🔊')+'</button>'+
     '<button class="iconbtn" id="themeBtn" style="left:58px">'+(light?'🌙':'☀️')+'</button>'+
     '<button class="iconbtn" id="numBtn" style="left:106px" title="شكل الأرقام">'+(arnum?'١٢٣':'123')+'</button>'+
-    '<div style="height:26px"></div>'+
+    '<div style="height:66px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
     '<p class="sub">'+(Math.floor(window.QB.q.length/100)*100)+'+ سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
