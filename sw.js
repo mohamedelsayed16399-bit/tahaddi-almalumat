@@ -1,4 +1,4 @@
-var CACHE='tahaddi-v46';
+var CACHE='tahaddi-v47';
 var SHELL=['./','./index.html','./style.css','./app.js','./game.js','./data.js','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return k===CACHE?null:caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
