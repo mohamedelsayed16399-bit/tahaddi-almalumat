@@ -2,6 +2,8 @@
 (function(){
 'use strict';
 var E=window.ENGINE,QB=window.QB;
+/* تنظيف: شيل نسختين قديمتين (بدون مصدر) من أسئلة مكررة، والاحتفاظ بالنسختين المصدرتين (ids 2089 و 2094) */
+if(QB&&QB.q){QB.q=QB.q.filter(function(x){return x.id!==958&&x.id!==1275;});}
 var app=document.getElementById('app');
 
 /* ===== التخزين ===== */
@@ -1039,4 +1041,3 @@ function shareResultImage(g,gr,total,acc){
   },'image/png');
 }
 })();
-
