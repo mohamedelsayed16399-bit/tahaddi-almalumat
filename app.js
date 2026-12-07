@@ -75,7 +75,7 @@ function xpCardHtml(xp,gain,fillId,opt){
   var tag=opt.tag||'div',idAttr=opt.id?' id="'+opt.id+'"':'',cls=opt.cls?' '+opt.cls:'';
   return '<'+tag+' class="xpcard'+cls+'"'+idAttr+'>'+
    '<div class="xpi"><span class="lvcirc">'+N(xi.lvl)+'</span></div>'+
-   '<div class="xpmain"><div class="xptop"><b>المستوى '+N(xi.lvl)+' من '+N(LVLS.length)+'</b><span>'+esc(xi.name)+'</span>'+(gain?'<em class="xgain">+'+N(gain)+' XP</em>':'')+'</div>'+
+   '<div class="xpmain"><div class="xptop"><b>'+esc(xi.name)+'</b><span>· المستوى '+N(xi.lvl)+' من '+N(LVLS.length)+'</span>'+(gain?'<em class="xgain">+'+N(gain)+' XP</em>':'')+'</div>'+
    '<div class="xpbar"><i id="'+fillId+'"></i></div>'+
    '<div class="xpb"><span>'+(xi.next?'باقي '+N(xi.toNext)+' XP للمستوى '+N(xi.lvl+1):'وصلت أعلى مستوى 👑')+'</span><span>'+(xi.pct>0?N(xi.pct)+'٪':'')+'</span></div></div></'+tag+'>';
 }
@@ -791,7 +791,7 @@ function goalHtml(g){
     /* (١) وسام قريب: قناص الدقة — دقة ٩٠٪ بعد ٥٠ إجابة */
     if(st.total>0&&st.total<50&&st.correct/st.total>=0.8){
       var rem=50-st.total;
-      if(rem<=10)return goalCard('فاضل '+N(rem)+' إجابة والوسام بتاعك — محتاج دقة '+N(90)+'٪ في '+N(50)+' إجابة');
+      if(rem<=10)return goalCard('فاضل '+N(rem)+' إجابة والوسام بتاعك — محتاج '+N(45)+' صح من '+N(50)+' إجابة');
     }
     /* (٢) أضعف فئة اتلعبت كفاية: رقم حقيقي يقدر يعديه */
     var weak=null;
@@ -910,9 +910,9 @@ function finish(){
     '<div class="resscore">'+g.score+'</div>'+
     '<div class="resmsg">'+gr.m+'</div>'+
     '<div class="stars">'+starsHtml+'</div>'+
+    (xpLvlUp?'<div class="lvlup big">↑ وصلت المستوى <bdi>'+N(xpNow.lvl)+'</bdi> — '+esc(xpNow.name)+'</div>':'')+
     (g.mode==='daily'?goalHtml(g):'')+
     xpCardHtml(xpAfter,xpGain,'rxpfill',{cls:'res'})+
-    (xpLvlUp?'<div class="lvlup big">↑ وصلت المستوى <bdi>'+N(xpNow.lvl)+'</bdi> — '+esc(xpNow.name)+'</div>':'')+
     (isBest?'<p class="dailylock">رقم قياسي جديد ليك!</p>':'')+
     (catRecord?'<p class="dailylock">أعلى نتيجة ليك في "'+esc(g.cat)+'" لحد دلوقتي!</p>':'')+
     lvlUps.map(function(u){return '<p class="lvlup">⬆️ مستواك في "'+esc(u.c)+'" اترقى لـ '+u.m.e+' '+u.m.n+'!</p>'}).join('')+
