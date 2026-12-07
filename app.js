@@ -434,7 +434,7 @@ function pickCat(flow){
       var mtxt=m.next?(N(m.correct)+'/'+N(m.next.at)):'';
       mhtml='<div class="mrow"><span class="mchip'+(mtxt?'':' nocount')+'">'+m.e+' <span class="mlvl">'+m.n+'</span>'+(mtxt?' '+mtxt:'')+'</span><div class="mbar"><div style="width:'+m.pct+'%"></div></div></div>';
     }
-    h+='<button class="cat" data-c="'+esc(c)+'"><b>'+meta.e+'</b><div><span>'+esc(c)+'</span><small>'+(isMath?'أسئلة تتولّد':n+' سؤال')+'</small></div>'+mhtml+'</button>';
+    h+='<button class="cat" data-c="'+esc(c)+'"><b>'+meta.e+'</b><div class="ctxt"><span>'+esc(c)+'</span><small>'+(isMath?'أسئلة تتولّد':n+' سؤال')+'</small></div>'+mhtml+'</button>';
   });
   h+='</div><div class="card" style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">عدد الأسئلة:</b><div id="cntChips" style="display:flex;gap:6px"></div></div>'+
   '<div class="card" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14px">المستوى:</b><div id="difChips" style="display:flex;gap:6px"></div><small class="hint" style="margin:0">لو الفئة فيها أسئلة قليلة بالمستوى ده، الجولة هتبقى أقصر</small></div></div>';
