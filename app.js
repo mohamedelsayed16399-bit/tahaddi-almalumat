@@ -74,7 +74,7 @@ function xpCardHtml(xp,gain,fillId,opt){
   var xi=xpInfo(xp);
   var tag=opt.tag||'div',idAttr=opt.id?' id="'+opt.id+'"':'',cls=opt.cls?' '+opt.cls:'';
   return '<'+tag+' class="xpcard'+cls+'"'+idAttr+'>'+
-   '<div class="xpi">'+xi.icon+'</div>'+
+   '<div class="xpi"><span class="lvcirc">'+N(xi.lvl)+'</span></div>'+
    '<div class="xpmain"><div class="xptop"><b>المستوى '+N(xi.lvl)+' من '+N(LVLS.length)+'</b><span>'+esc(xi.name)+'</span>'+(gain?'<em class="xgain">+'+N(gain)+' XP</em>':'')+'</div>'+
    '<div class="xpbar"><i id="'+fillId+'"></i></div>'+
    '<div class="xpb"><span>'+(xi.next?'باقي '+N(xi.toNext)+' XP للمستوى '+N(xi.lvl+1):'وصلت أعلى مستوى 👑')+'</span><span>'+(xi.pct===0?'صفر٪':N(xi.pct)+'٪')+'</span></div></div></'+tag+'>';
@@ -207,15 +207,15 @@ function levelsScreen(){
     var inner=grp.map(function(o){
       var on=xp>=o.l.x,cur=o.n===xi.lvl;
       return '<div class="lvrow'+(on?' on':'')+(cur?' cur':'')+'">'+
-        '<div class="lvn">'+o.l.e+'</div>'+
-        '<div class="lvt"><b>'+N(o.n)+' • '+esc(o.l.n)+'</b><small>'+(on?'مفتوح ✅':('محتاج '+N(o.l.x)+' XP'))+'</small></div>'+
+        '<div class="lvn"><span class="lvcirc sm">'+N(o.n)+'</span></div>'+
+        '<div class="lvt"><b>'+N(o.n)+' • '+esc(o.l.n)+'</b><small>'+(on?'مفتوح':('محتاج '+N(o.l.x)+' XP'))+'</small></div>'+
         (cur?'<span class="lvnow">إنت هنا</span>':'')+'</div>';
     }).join('');
     return '<details class="lvg"'+(open?' open':'')+'><summary><b>المستويات '+N(first)+'–'+N(last)+'</b><span>'+N(got)+'/'+N(grp.length)+(open?' • إنت هنا':'')+'</span></summary><div class="lvlist">'+inner+'</div></details>';
   }).join('');
   app.innerHTML='<div class="scr"><div class="topbar"><button class="back" id="bk">رجوع</button><div class="h">المستويات</div><div style="width:44px"></div></div>'+
     xpCardHtml(xp,0,'lvxpfill')+
-    '<div class="card" style="text-align:right"><b>🏅 سلّم المستويات ('+N(LVLS.length)+')</b>'+rows+'</div>'+
+    '<div class="card" style="text-align:right"><b>سلّم المستويات ('+N(LVLS.length)+')</b>'+rows+'</div>'+
     '<p class="hint">بتكسب خبرة من كل جولة: كل 10 نقاط = 1 XP. جولات المراجعة والأرشيف وجولات اللاعبين بنص الخبرة.</p></div>';
   var lf=document.getElementById('lvxpfill');
   if(lf){var lp=xi.pct;lf.style.width='0%';requestAnimationFrame(function(){lf.style.width=lp+'%'})}
@@ -311,7 +311,7 @@ function home(){
   '<div class="scr center">'+
     '<button class="iconbtn" id="muteBtn">'+(muted?'🔇':'🔊')+'</button>'+
     '<button class="iconbtn" id="themeBtn" style="left:58px">'+(light?'🌙':'☀️')+'</button>'+
-    '<button class="iconbtn" id="numBtn" style="left:106px" title="شكل الأرقام" aria-label="شكل الأرقام">🔢<span class="numstate">'+(arnum?'١٢٣':'123')+'</span></button>'+
+    '<button class="iconbtn" id="numBtn" style="left:106px" title="شكل الأرقام" aria-label="شكل الأرقام"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v16M16 4v16M4 9h16M4 15h16"/></svg><span class="numstate">'+(arnum?'١٢٣':'123')+'</span></button>'+
     '<div style="height:66px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
@@ -872,7 +872,7 @@ function finish(){
     '<div class="resmsg">'+gr.m+'</div>'+
     '<div class="stars">'+starsHtml+'</div>'+
     xpCardHtml(xpAfter,xpGain,'rxpfill',{cls:'res'})+
-    (xpLvlUp?'<div class="lvlup big">⬆️ وصلت المستوى <bdi>'+N(xpNow.lvl)+'</bdi> — '+esc(xpNow.name)+'</div>':'')+
+    (xpLvlUp?'<div class="lvlup big">↑ وصلت المستوى <bdi>'+N(xpNow.lvl)+'</bdi> — '+esc(xpNow.name)+'</div>':'')+
     (isBest?'<p class="dailylock">🎉 رقم قياسي جديد ليك!</p>':'')+
     (catRecord?'<p class="dailylock">🏅 أعلى نتيجة ليك في "'+esc(g.cat)+'" لحد دلوقتي!</p>':'')+
     lvlUps.map(function(u){return '<p class="lvlup">⬆️ مستواك في "'+esc(u.c)+'" اترقى لـ '+u.m.e+' '+u.m.n+'!</p>'}).join('')+
@@ -893,7 +893,7 @@ function finish(){
   app.innerHTML=h;
   var rf=document.getElementById('rxpfill');
   if(rf){rf.style.width=(xpLvlUp?0:xpInfo(xpBefore).pct)+'%';requestAnimationFrame(function(){rf.style.width=xpNow.pct+'%'})}
-  if(xpLvlUp)setTimeout(function(){confetti(60);SFX.streak();vibrate([30,60,30])},420);
+  if(xpLvlUp){confetti(60);SFX.streak();vibrate([30,60,30])}
   if(g.ch)renderCompare(g);
   document.getElementById('share').onclick=function(){shareChallenge(g.score,g.mode==='daily'?'daily':'quick',g)};
   var rvb=document.getElementById('revenge');

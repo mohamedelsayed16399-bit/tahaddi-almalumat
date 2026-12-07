@@ -219,3 +219,10 @@ html.light .lvg{background:#4336a50a}
 .lvlup.big{position:relative;z-index:99;background:linear-gradient(90deg,#2a1a00f2,#3a2600f2);border-color:#ffd166aa;color:#ffd166;box-shadow:0 10px 30px #00000066}
 html.light .lvlup.big{background:linear-gradient(90deg,#fff3d6,#ffe9b8);color:#7a4f00}
 .numstate{position:absolute;bottom:2px;left:0;right:0;font-size:9px;font-weight:800;opacity:.75;line-height:1}
+/* الجولة 58: دواير أرقام بدل الإيموجى */
+.lvcirc{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(160deg,#ffc93c,#ff9d3c);color:#2a1500;font-weight:900;font-size:17px;box-shadow:0 4px 14px #ffc93c55;flex:0 0 auto}
+.lvcirc.sm{width:30px;height:30px;font-size:13.5px;box-shadow:none;background:#ffc93c2e;color:var(--gold);border:1.5px solid #ffc93c66}
+.lvrow.on .lvcirc.sm{background:linear-gradient(160deg,#ffc93c,#ff9d3c);color:#2a1500;border-color:transparent}
+html.light .lvcirc.sm{background:#9a5b0014;border-color:#9a5b0055}
+html.light .lvrow.on .lvcirc.sm{background:#9a5b00;color:#fff}
+.numstate{position:absolute;bottom:2px;left:0;right:0;font-size:9px;font-weight:800;opacity:.75;line-height:1}
