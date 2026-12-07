@@ -36,8 +36,8 @@ h1.title{font-size:34px;font-weight:900;margin:8px 0 2px;background:linear-gradi
 .stat small{color:var(--mu);font-size:11px}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .cat>div{min-width:0}
-/* شاشات ضيقة: عمود واحد بدل عمودين عشان شيب الإتقان ما يعملش سكرول أفقي */
-@media (max-width:360px){.cats{grid-template-columns:1fr}}
+/* شاشات ضيقة: نخفي اسم المستوى من الشيب عشان الكارت يفضل عمودين وما يعملش سكرول أفقي */
+@media (max-width:360px){.mchip:not(.nocount) .mlvl{display:none}}
 .cat{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:13px 12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card),var(--card2));cursor:pointer;color:var(--tx);font:inherit;text-align:right;transition:transform .12s}
 .cat:active{transform:scale(.96)}
 .cat b{font-size:24px}
