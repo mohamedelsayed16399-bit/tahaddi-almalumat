@@ -343,7 +343,7 @@ function home(){
     '<button class="btn ghost" id="warchBtn" style="margin-top:10px">🌍 أرشيف الأسبوعي</button>'+
     '<button class="btn ghost" id="badgeBtn" style="margin-top:10px">🏅 أوسمتي</button>'+
     '<button class="btn ghost" id="meBtn" style="margin-top:10px">😀 شخصيتك: '+esc(store.get('avatar','🧑'))+' '+esc(store.get('name','زائر'))+'</button>'+
-    (store.get('wrongs',[]).length?'<button class="btn ghost" id="wrongBtn" style="margin-top:10px">📝 راجع أخطاءك ('+store.get('wrongs',[]).length+')</button>':'')+
+    (store.get('wrongs',[]).length?'<button class="btn ghost" id="wrongBtn" style="margin-top:10px">راجع أخطاءك ('+store.get('wrongs',[]).length+')</button>':'')+
     '<button class="btn ghost" id="shareAppBtn" style="margin-top:10px">📣 شارك اللعبة مع أصحابك</button>'+
     '<button class="btn ghost install" id="installBtn" style="margin-top:10px">📲 ثبّت اللعبة على هاتفك</button>'+
     '<p class="hint" style="margin-top:14px">كل إجابة صحيحة = 100 نقطة + بونص السرعة + بونص السلسلة.<br>العب التحدي اليومي كل يوم عشان سلسلتك ما تتقطعش 🔥</p>'+
@@ -488,7 +488,7 @@ function pvpResult(g){
   (win===0?'':'<div class="hint" style="text-align:center">الفرق: '+Math.abs(p1.score-p2.score)+' نقطة</div>')+
   '<div style="height:16px"></div>'+
   '<button class="btn" id="pvAgain">🔁 جولة تانية</button><div style="height:9px"></div>'+
-  '<button class="btn ghost" id="pvHome">🏠 الرئيسية</button></div>';
+  '<button class="btn ghost" id="pvHome">الرئيسية</button></div>';
   countUp(document.getElementById('pv1sc'),p1.score);
   countUp(document.getElementById('pv2sc'),p2.score);
   document.getElementById('pvAgain').onclick=function(){SFX.click();startPvp()};
@@ -873,23 +873,23 @@ function finish(){
     '<div class="stars">'+starsHtml+'</div>'+
     xpCardHtml(xpAfter,xpGain,'rxpfill',{cls:'res'})+
     (xpLvlUp?'<div class="lvlup big">↑ وصلت المستوى <bdi>'+N(xpNow.lvl)+'</bdi> — '+esc(xpNow.name)+'</div>':'')+
-    (isBest?'<p class="dailylock">🎉 رقم قياسي جديد ليك!</p>':'')+
-    (catRecord?'<p class="dailylock">🏅 أعلى نتيجة ليك في "'+esc(g.cat)+'" لحد دلوقتي!</p>':'')+
+    (isBest?'<p class="dailylock">رقم قياسي جديد ليك!</p>':'')+
+    (catRecord?'<p class="dailylock">أعلى نتيجة ليك في "'+esc(g.cat)+'" لحد دلوقتي!</p>':'')+
     lvlUps.map(function(u){return '<p class="lvlup">⬆️ مستواك في "'+esc(u.c)+'" اترقى لـ '+u.m.e+' '+u.m.n+'!</p>'}).join('')+
     dailyNote+
-    '<p class="hint">أجبت صح على '+g.correct+' من '+total+' ('+acc+'%)'+((g.maxStreak||0)>=3?' • 🔗 أطول سلسلة: '+g.maxStreak:'')+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
+    '<p class="hint">أجبت صح على '+g.correct+' من '+total+' ('+acc+'%)'+((g.maxStreak||0)>=3?' • أطول سلسلة: '+g.maxStreak:'')+(g.mode==='marathon'?' • 🏃 ماراثون':'')+'</p>';
   if(g.ch){
     h+='<div id="compare"></div>'+
-       '<button class="btn" id="revenge">⚔️ ردّ التحدي على '+esc(g.ch.n||'متحديك')+'</button><div style="height:9px"></div>';
+       '<button class="btn" id="revenge">ردّ التحدي على '+esc(g.ch.n||'متحديك')+'</button><div style="height:9px"></div>';
   }
-  h+='<button class="btn" id="share">📩 تحدّي صديقك بالجولة دي</button><div style="height:9px"></div>'+
-     '<a class="btn vio" id="wa" target="_blank" rel="noopener" style="text-decoration:none">🟢 شارك النتيجة على واتساب</a><div style="height:9px"></div>'+
-     '<button class="btn ghost" id="imgShare">🖼️ حمّل النتيجة كصورة</button><div style="height:9px"></div>'+
-     '<button class="btn vio" id="again">🔁 العب تاني</button><div style="height:9px"></div>'+
-     '<button class="btn ghost" id="save">👑 سجّل في لوحة المتصدرين</button><div style="height:9px"></div>'+
-     '<button class="btn ghost" id="hm">🏠 الرئيسية</button>'+
-     (g.mode!=='review'&&wrongsArr.length?'<div style="height:9px"></div><button class="btn ghost" id="wr">📝 راجع أخطاءك ('+wrongsArr.length+')</button>':'')+
-     '<div class="card" style="text-align:right"><b>📋 مراجعة إجاباتك</b><div class="review">'+review+'</div></div></div>';
+  h+='<button class="btn" id="share">تحدّي صديقك بالجولة دي</button><div style="height:9px"></div>'+
+     '<a class="btn vio" id="wa" target="_blank" rel="noopener" style="text-decoration:none">شارك النتيجة على واتساب</a><div style="height:9px"></div>'+
+     '<button class="btn ghost" id="imgShare">حمّل النتيجة كصورة</button><div style="height:9px"></div>'+
+     '<button class="btn vio" id="again">العب تاني</button><div style="height:9px"></div>'+
+     '<button class="btn ghost" id="save">سجّل في لوحة المتصدرين</button><div style="height:9px"></div>'+
+     '<button class="btn ghost" id="hm">الرئيسية</button>'+
+     (g.mode!=='review'&&wrongsArr.length?'<div style="height:9px"></div><button class="btn ghost" id="wr">راجع أخطاءك ('+wrongsArr.length+')</button>':'')+
+     '<div class="card" style="text-align:right"><b>مراجعة إجاباتك</b><div class="review">'+review+'</div></div></div>';
   app.innerHTML=h;
   var rf=document.getElementById('rxpfill');
   if(rf){rf.style.width=(xpLvlUp?0:xpInfo(xpBefore).pct)+'%';requestAnimationFrame(function(){rf.style.width=xpNow.pct+'%'})}
@@ -967,7 +967,7 @@ function statsScreen(){
   var st=store.get('stats',{rounds:0,best:0,correct:0,total:0});
   var cats=Object.keys(cs).sort(function(a,b){return cs[b].t-cs[a].t});
   var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">📊 إحصائياتي</div></div>';
-  h+='<div class="card" style="text-align:center"><b style="font-size:32px;color:var(--gold)">'+st.best+'</b><div class="hint">أفضل نتيجة • '+st.rounds+' جولة'+((st.maxStreak||0)>=3?' • 🔗 أطول سلسلة: '+st.maxStreak:'')+' • '+(st.total?Math.round(st.correct/st.total*100):0)+'٪ إصابة عامة</div></div>';
+  h+='<div class="card" style="text-align:center"><b style="font-size:32px;color:var(--gold)">'+st.best+'</b><div class="hint">أفضل نتيجة • '+st.rounds+' جولة'+((st.maxStreak||0)>=3?' • أطول سلسلة: '+st.maxStreak:'')+' • '+(st.total?Math.round(st.correct/st.total*100):0)+'٪ إصابة عامة</div></div>';
   var hist=store.get('hist',[]);
   if(hist.length>=2){
     var mx=Math.max.apply(null,hist.map(function(x){return x.s}))||1;
