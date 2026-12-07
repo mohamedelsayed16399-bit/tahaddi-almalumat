@@ -1080,7 +1080,7 @@ function checkChallengeHash(){
   var isZero=!(ch.cc>0);
   var head,line,goLbl;
   if(isZero){
-    head=esc(ch.n||'حد ما')+' جرّب '+catName+' وطلع صعب 😅';
+    head=esc(ch.n||'حد ما')+' جرّب '+catName+' وطلع صعب';
     line='تقدر تجيب أحسن من صفر؟<br>جرّب إنت — نفس الأسئلة.';
     goLbl='🎯 جرّب إنت';
   }else{
