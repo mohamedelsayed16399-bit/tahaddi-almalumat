@@ -1127,7 +1127,7 @@ function shareResultImage(g,gr,total,acc){
   /* الفئة */
   var modeLbl={daily:'التحدي اليومي',weekly:'تحدي الأسبوع',marathon:'الماراثون',blitz:'بليتز ٦٠ ثانية',tourney:'البطولة',expert:'تحدي الخبراء',zen:'تدريب هادئ',review:'مراجعة الأخطاء',archive:'تمرين أرشيف',pvp1:'لاعب وتحدي',pvp2:'لاعب وتحدي'}[g.mode];
   ctx.fillStyle='#b8aee0';ctx.font='36px system-ui,Segoe UI,Arial';
-  ctx.fillText('في '+(modeLbl?modeLbl:('فئة '+g.cat)),W/2,620);
+  ctx.fillText('في '+(modeLbl?modeLbl:g.cat),W/2,620);
   /* التقييم: الإيموجي لوحده فوق الرسالة */
   ctx.fillStyle='#ffffff';ctx.font='60px serif';
   ctx.fillText(gr.g,W/2,712);
@@ -1137,16 +1137,9 @@ function shareResultImage(g,gr,total,acc){
   ctx.fillText(msg,W/2,782);
   /* أطول سلسلة — من غير إيموجي */
   if((g.maxStreak||0)>=3){ctx.fillStyle='#ffc93c';ctx.font='bold 32px system-ui,Segoe UI,Arial';ctx.fillText('أطول سلسلة: '+N(g.maxStreak)+' إجابات ورا بعض',W/2,836)}
-  /* شريط الإحصائيات */
-  ctx.fillStyle='rgba(255,255,255,.08)';
-  roundRect(ctx,110,868,W-220,132,26);ctx.fill();
-  ctx.fillStyle='#ffc93c';ctx.font='bold 64px system-ui,Segoe UI,Arial';
-  ctx.fillText(N(acc)+'٪',W/2,948);
-  ctx.fillStyle='#b8aee0';ctx.font='30px system-ui,Segoe UI,Arial';
-  ctx.fillText('نسبة الإصابة',W/2,986);
-  /* النقط: سطر صغير */
-  ctx.fillStyle='#8f83c0';ctx.font='30px system-ui,Segoe UI,Arial';
-  ctx.fillText(N(g.score)+' نقطة',W/2,1058);
+  /* سطر صغير: الإصابة والنقط */
+  ctx.fillStyle='#b8aee0';ctx.font='32px system-ui,Segoe UI,Arial';
+  ctx.fillText('إصابة '+N(acc)+'٪ · '+N(g.score)+' نقطة',W/2,912);
   /* الرابط */
   ctx.fillStyle='#8f83c0';ctx.font='28px system-ui,Segoe UI,Arial';
   ctx.direction='ltr';
