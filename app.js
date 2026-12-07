@@ -1055,9 +1055,16 @@ function shareChallenge(score,mode,g){
   store.set('name',name);
   var seed=(g&&g.seed!=null)?g.seed:Date.now();
   var cat=(g&&g.cat)?g.cat:(mode==='daily'?'daily':'الكل');
-  var payload={s:seed,c:cat,sc:score,n:name};
+  var cc=(g&&g.correct)||0, tt=(g&&g.qs)?g.qs.length:((g&&g.correct!=null&&g.wrong!=null)?(g.correct+g.wrong):0);
+  var payload={s:seed,c:cat,sc:score,cc:cc,t:tt,n:name};
   var url=location.origin+location.pathname+'#u='+b64enc(payload);
-  var txt='🏆 تحدي المعلومات!\nسجلت '+score+' نقطة في "'+(mode==='daily'?'التحدي اليومي':cat)+'".. تقدر تكسبني؟ 😏\n'+url;
+  var catLbl=(mode==='daily'?'التحدي اليومي':cat);
+  var txt;
+  if(cc>0){
+    txt='🎯 تفتكر تجيب أكتر من '+N(cc)+(tt?' من '+N(tt):'')+' في '+catLbl+'؟\nأنا جبت '+N(cc)+' من '+N(tt)+' — العب نفس الأسئلة بالظبط وخد اللينك:\n'+url;
+  }else{
+    txt='🎯 '+catLbl+' طلعت أصعب مما توقعت 😅\nجرّب إنت — نفس الأسئلة، وشوف تجيب كام:\n'+url;
+  }
   if(navigator.share){
     navigator.share({title:'تحدي المعلومات',text:txt,url:url}).catch(function(){});
   }else if(navigator.clipboard){
@@ -1068,9 +1075,13 @@ function checkChallengeHash(){
   if(!location.hash||location.hash.indexOf('#u=')!==0)return false;
   var ch;
   try{ch=b64dec(location.hash.slice(3))}catch(e){return false}
+  var cLbl=(ch.c==='daily'?'التحدي اليومي':'فئة "'+esc(ch.c)+'"');
+  var line=(ch.cc>0)
+    ? 'جاب <b style="color:var(--gold)">'+N(ch.cc)+'</b>'+(ch.t?' من '+N(ch.t):'')+' في '+cLbl+'<br>تفتكر تجيب أكتر؟ نفس الأسئلة بالظبط.'
+    : 'جاب <b style="color:var(--gold)">صفر</b> في '+cLbl+' 😅<br>جرّب إنت — نفس الأسئلة، وشوف تجيب كام.';
   var intro='<div class="scr center"><div style="height:30px"></div><div class="grade">⚔️</div>'+
   '<h2>'+esc(ch.n||'حد ما')+' بيتحداك!</h2>'+
-  '<p class="hint">سجل <b style="color:var(--gold)">'+ch.sc+'</b> نقطة في '+(ch.c==='daily'?'التحدي اليومي':'فئة "'+esc(ch.c)+'"')+'<br>هتلعب نفس الأسئلة بالظبط.. تقدر تكسبه؟ 😏</p>'+
+  '<p class="hint">'+line+'</p>'+
   '<button class="btn" id="go">⚔️ اقبل التحدي</button><div style="height:10px"></div>'+
   '<button class="btn ghost" id="no">العب لوحدك الأول</button></div>';
   app.innerHTML=intro;
