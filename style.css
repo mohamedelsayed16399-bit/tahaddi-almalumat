@@ -215,3 +215,7 @@ html.light .xptop .xgain{background:#0f8a5f1a;border-color:#0f8a5f44}
 .lvg[open] summary span{color:var(--gold)}
 .lvg .lvlist{max-height:none;overflow:visible;padding:8px}
 html.light .lvg{background:#4336a50a}
+/* الجولة 58: رسالة الترقية فوق الكونفيتى ومقروءة */
+.lvlup.big{position:relative;z-index:99;background:linear-gradient(90deg,#2a1a00f2,#3a2600f2);border-color:#ffd166aa;color:#ffd166;box-shadow:0 10px 30px #00000066}
+html.light .lvlup.big{background:linear-gradient(90deg,#fff3d6,#ffe9b8);color:#7a4f00}
+.numstate{position:absolute;bottom:2px;left:0;right:0;font-size:9px;font-weight:800;opacity:.75;line-height:1}

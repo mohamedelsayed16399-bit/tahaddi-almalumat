@@ -311,19 +311,19 @@ function home(){
   '<div class="scr center">'+
     '<button class="iconbtn" id="muteBtn">'+(muted?'🔇':'🔊')+'</button>'+
     '<button class="iconbtn" id="themeBtn" style="left:58px">'+(light?'🌙':'☀️')+'</button>'+
-    '<button class="iconbtn" id="numBtn" style="left:106px" title="شكل الأرقام">'+(arnum?'١٢٣':'123')+'</button>'+
+    '<button class="iconbtn" id="numBtn" style="left:106px" title="شكل الأرقام" aria-label="شكل الأرقام">🔢<span class="numstate">'+(arnum?'١٢٣':'123')+'</span></button>'+
     '<div style="height:66px"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
     '<p class="sub">'+(Math.floor(window.QB.q.length/100)*100)+'+ سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
+    qotdHtml()+
     '<div class="stats">'+
       '<div class="stat"><b>'+st.best+'</b><small>أفضل نتيجة</small></div>'+
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
-      '<div class="stat"><b>'+(st.total?Math.round(st.correct/st.total*100):0)+'٪</b><small>نسبة الإصابة</small></div>'+
+      '<div class="stat"><b>'+N(st.total?Math.round(st.correct/st.total*100):0)+'٪</b><small>نسبة الإصابة</small></div>'+
     '</div>'+
     xpCardHtml(store.get('xp',0),0,'hxpfill',{tag:'button',id:'xpBtn'})+
     (store.get('welcomed',false)?'':'<div class="card welc"><b>👋 أهلا بيك في تحدي المعلومات!</b><p class="hint" style="margin:8px 0 10px">جاوب صح واكسب نقاط، حافظ على سلسلتك اليومية 🔥، وتحدّى أصحابك برابط من غير ما يحمّلوا حاجة. اللعبة كلها مجانية وبتشتغل من غير نت بعد أول تحميل.</p><button class="btn sm" id="welcGo">يلا نلعب 🔥</button></div>')+
-    qotdHtml()+
     tasksHtml()+
     '<div class="modes">'+
       '<button class="mode" data-m="quick"><b>⚡</b><h3>تحدي سريع</h3><p>أسئلة بفئة وعدد تختارهما والوقت يجري</p></button>'+
@@ -872,7 +872,7 @@ function finish(){
     '<div class="resmsg">'+gr.m+'</div>'+
     '<div class="stars">'+starsHtml+'</div>'+
     xpCardHtml(xpAfter,xpGain,'rxpfill',{cls:'res'})+
-    (xpLvlUp?'<div class="lvlup big">⬆️ وصلت المستوى '+N(xpNow.lvl)+' — '+xpNow.icon+' '+esc(xpNow.name)+'!</div>':'')+
+    (xpLvlUp?'<div class="lvlup big">⬆️ وصلت المستوى <bdi>'+N(xpNow.lvl)+'</bdi> — '+esc(xpNow.name)+'</div>':'')+
     (isBest?'<p class="dailylock">🎉 رقم قياسي جديد ليك!</p>':'')+
     (catRecord?'<p class="dailylock">🏅 أعلى نتيجة ليك في "'+esc(g.cat)+'" لحد دلوقتي!</p>':'')+
     lvlUps.map(function(u){return '<p class="lvlup">⬆️ مستواك في "'+esc(u.c)+'" اترقى لـ '+u.m.e+' '+u.m.n+'!</p>'}).join('')+
