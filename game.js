@@ -26,7 +26,7 @@ function genMath(rnd,lvl){
   else if(type===2){var x3=3+Math.floor(rnd()*9),y3=3+Math.floor(rnd()*9);a=x3*y3;q='كم ناتج '+x3+' × '+y3+'؟';ws=opts(a,8)}
   else if(type===3){var y4=2+Math.floor(rnd()*8);a=3+Math.floor(rnd()*12);var x4=a*y4;q='كم ناتج '+x4+' ÷ '+y4+'؟';ws=opts(a,6)}
   else if(type===4){var start=2+Math.floor(rnd()*10),step=2+Math.floor(rnd()*7);var seq=[start,start+step,start+step*2,start+step*3];a=start+step*4;q='أكمل المتتالية: '+seq.join('، ')+'، ...؟';ws=opts(a,6)}
-  else{var base=[4,5,10,20,25,50][Math.floor(rnd()*6)];var num=2+Math.floor(rnd()*18);a=num*base/100;q='كم يساوي '+base+'٪ من '+num+'؟';ws=opts(Math.round(a*10)/10===a?a:Math.round(a*100)/100,4).map(function(s){return String(parseFloat(s))});a=String(a)}
+  else{var base=[4,5,10,20,25,50][Math.floor(rnd()*6)];var num=2+Math.floor(rnd()*18);a=Math.round(num*base)/100;q='كم يساوي '+base+'٪ من '+num+'؟';var pset={};pset[a]=1;ws=[];var guard=0;while(ws.length<3&&guard++<300){var pd=Math.round((a+(rnd()<0.5?-1:1)*(1+Math.floor(rnd()*8)))*100)/100;if(!pset[pd]&&pd>=0){pset[pd]=1;ws.push(String(pd))}}a=String(a)}
   return {c:'رياضيات',q:q,a:String(a),w:ws,l:lvl,id:'m'+Math.floor(rnd()*1e9)};
 }
 
