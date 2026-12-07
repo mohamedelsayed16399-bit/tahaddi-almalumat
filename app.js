@@ -112,7 +112,7 @@ function checkBadges(){
   var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer,qotdStreak:(store.get('qotd',{}).streak||0),puzzCorrect:(store.get('catStats',{})['ألغاز وذكاء']||{c:0}).c,blitz15:!!fl.blitz15,expert2k:!!fl.expert2k,streak10flag:!!fl.streak10,xp:store.get('xp',0)};
   var un=store.get('badges',{});var changed=false;
   BADGES.forEach(function(b){
-    if(!un[b.id]&&b.f(ctx)){un[b.id]=Date.now();changed=true;toast('🏅 وسام جديد: '+b.n+'!');SFX.streak()}
+    if(!un[b.id]&&b.f(ctx)){un[b.id]=Date.now();changed=true;toast('وسام جديد: '+b.n+'!');SFX.streak()}
   });
   if(changed)store.set('badges',un);
 }
@@ -312,11 +312,13 @@ function home(){
     '<button class="iconbtn" id="muteBtn">'+(muted?'🔇':'🔊')+'</button>'+
     '<button class="iconbtn" id="themeBtn" style="left:58px">'+(light?'🌙':'☀️')+'</button>'+
     '<button class="iconbtn" id="numBtn" style="left:106px" title="شكل الأرقام" aria-label="شكل الأرقام"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4v16M16 4v16M4 9h16M4 15h16"/></svg><span class="numstate">'+(arnum?'١٢٣':'123')+'</span></button>'+
-    '<div style="height:66px"></div>'+
+    '<div class="topspace"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
     '<p class="sub">'+(Math.floor(window.QB.q.length/100)*100)+'+ سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
     qotdHtml()+
+    '<button class="btn startnow" id="startNow">ابدأ تحدي سريع</button>'+
+    '<div style="height:4px"></div>'+
     '<div class="stats">'+
       '<div class="stat"><b>'+st.best+'</b><small>أفضل نتيجة</small></div>'+
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
@@ -367,6 +369,7 @@ function home(){
     };
   });
   bindQotd();
+  document.getElementById('startNow').onclick=function(){SFX.click();pickCat('quick')};
   document.getElementById('lbBtn').onclick=function(){SFX.click();leaderboard()};
   document.getElementById('statsBtn').onclick=function(){SFX.click();statsScreen()};
   document.getElementById('archBtn').onclick=function(){SFX.click();dailyArchive()};
