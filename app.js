@@ -423,7 +423,7 @@ function pickCat(flow){
   var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">'+(flow==='friends'?'اختر فئة التحدي اللي هتبعتها':'اختر الفئة')+'</div></div><div class="cats">';
   cats.forEach(function(c){
     var meta=CATS_META[c]||{e:'❓',d:''};
-    var n=(c==='رياضيات')?'∞':(c==='الكل'?QB.q.length+'+':QB.q.filter(function(x){return x.c===c}).length);
+    var n=(c==='رياضيات')?'∞':(c==='الكل'?QB.q.length:QB.q.filter(function(x){return x.c===c}).length);
     var bcv=store.get('bestCat',{})[c];
     if(bcv)n+=' • أفضل: '+bcv;
     var mhtml='';
