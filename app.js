@@ -41,25 +41,25 @@ function vibrate(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 /* ===== المستويات والخبرة ===== */
 var LVLS=[
   {n:'مبتدئ',e:'🌱',x:0},
-  {n:'متعلّم',e:'📗',x:250},
-  {n:'باحث',e:'🔎',x:600},
-  {n:'قارئ نهم',e:'📚',x:1100},
-  {n:'خبير صغير',e:'🎓',x:1800},
-  {n:'عقل نشيط',e:'🧠',x:2700},
-  {n:'موسوعة صغيرة',e:'🗺️',x:3800},
-  {n:'محترف',e:'🏅',x:5200},
-  {n:'سريع البديهة',e:'⚡',x:6800},
-  {n:'منجم معلومات',e:'💎',x:8700},
-  {n:'كبير العارفين',e:'🧭',x:11000},
-  {n:'أسطورة صاعدة',e:'🚀',x:13600},
-  {n:'نجم المعرفة',e:'🌟',x:16600},
-  {n:'عبقري',e:'🔥',x:20000},
-  {n:'حكيم',e:'🧙',x:24000},
-  {n:'أسطورة التحدي',e:'🏆',x:28500},
-  {n:'موسوعة حية',e:'🌌',x:34000},
-  {n:'حارس المعرفة',e:'🛡️',x:40000},
-  {n:'عبقري خارق',e:'💠',x:47000},
-  {n:'إمبراطور المعلومات',e:'🏛️',x:55000}
+  {n:'متعلّم',e:'📗',x:100},
+  {n:'باحث',e:'🔎',x:260},
+  {n:'قارئ نهم',e:'📚',x:480},
+  {n:'خبير صغير',e:'🎓',x:760},
+  {n:'عقل نشيط',e:'🧠',x:1100},
+  {n:'موسوعة صغيرة',e:'🗺️',x:1500},
+  {n:'محترف',e:'🏅',x:1960},
+  {n:'سريع البديهة',e:'⚡',x:2480},
+  {n:'منجم معلومات',e:'💎',x:3060},
+  {n:'كبير العارفين',e:'🧭',x:3700},
+  {n:'أسطورة صاعدة',e:'🚀',x:4400},
+  {n:'نجم المعرفة',e:'🌟',x:5160},
+  {n:'عبقري',e:'🔥',x:5980},
+  {n:'حكيم',e:'🧙',x:6860},
+  {n:'أسطورة التحدي',e:'🏆',x:7800},
+  {n:'موسوعة حية',e:'🌌',x:8800},
+  {n:'حارس المعرفة',e:'🛡️',x:9860},
+  {n:'عبقري خارق',e:'💠',x:10980},
+  {n:'إمبراطور المعلومات',e:'🏛️',x:12160}
 ];
 function xpInfo(xp){
   xp=xp||0;var lvl=1,i;
@@ -75,9 +75,9 @@ function xpCardHtml(xp,gain,fillId,opt){
   var tag=opt.tag||'div',idAttr=opt.id?' id="'+opt.id+'"':'',cls=opt.cls?' '+opt.cls:'';
   return '<'+tag+' class="xpcard'+cls+'"'+idAttr+'>'+
    '<div class="xpi">'+xi.icon+'</div>'+
-   '<div class="xpmain"><div class="xptop"><b>المستوى '+N(xi.lvl)+'</b><span>'+esc(xi.name)+'</span>'+(gain?'<em class="xgain">+'+N(gain)+' XP</em>':'')+'</div>'+
+   '<div class="xpmain"><div class="xptop"><b>المستوى '+N(xi.lvl)+' من '+N(LVLS.length)+'</b><span>'+esc(xi.name)+'</span>'+(gain?'<em class="xgain">+'+N(gain)+' XP</em>':'')+'</div>'+
    '<div class="xpbar"><i id="'+fillId+'"></i></div>'+
-   '<div class="xpb"><span>'+(xi.next?'باقي '+N(xi.toNext)+' XP للمستوى '+N(xi.lvl+1):'وصلت أعلى مستوى 👑')+'</span><span>'+N(xi.pct)+'٪</span></div></div></'+tag+'>';
+   '<div class="xpb"><span>'+(xi.next?'باقي '+N(xi.toNext)+' XP للمستوى '+N(xi.lvl+1):'وصلت أعلى مستوى 👑')+'</span><span>'+(xi.pct===0?'صفر٪':N(xi.pct)+'٪')+'</span></div></div></'+tag+'>';
 }
 
 /* ===== الأوسمة ===== */
@@ -198,16 +198,24 @@ function startReview(){
 /* ===== سلّم المستويات ===== */
 function levelsScreen(){
   var xp=store.get('xp',0),xi=xpInfo(xp);
-  var rows=LVLS.map(function(l,i){
-    var n=i+1,on=xp>=l.x,cur=n===xi.lvl;
-    return '<div class="lvrow'+(on?' on':'')+(cur?' cur':'')+'">'+
-      '<div class="lvn">'+l.e+'</div>'+
-      '<div class="lvt"><b>المستوى '+N(n)+' • '+esc(l.n)+'</b><small>'+(on?'مفتوح ✅':('محتاج '+N(l.x)+' XP'))+'</small></div>'+
-      (cur?'<span class="lvnow">إنت هنا</span>':'')+'</div>';
+  var groups=[],GS=5;
+  for(var g=0;g<LVLS.length;g+=GS)groups.push(LVLS.slice(g,g+GS).map(function(l,i){return {l:l,n:g+i+1}}));
+  var rows=groups.map(function(grp,gi){
+    var first=grp[0].n,last=grp[grp.length-1].n;
+    var open=(xi.lvl>=first&&xi.lvl<=last);
+    var got=grp.filter(function(o){return xp>=o.l.x}).length;
+    var inner=grp.map(function(o){
+      var on=xp>=o.l.x,cur=o.n===xi.lvl;
+      return '<div class="lvrow'+(on?' on':'')+(cur?' cur':'')+'">'+
+        '<div class="lvn">'+o.l.e+'</div>'+
+        '<div class="lvt"><b>'+N(o.n)+' • '+esc(o.l.n)+'</b><small>'+(on?'مفتوح ✅':('محتاج '+N(o.l.x)+' XP'))+'</small></div>'+
+        (cur?'<span class="lvnow">إنت هنا</span>':'')+'</div>';
+    }).join('');
+    return '<details class="lvg"'+(open?' open':'')+'><summary><b>المستويات '+N(first)+'–'+N(last)+'</b><span>'+N(got)+'/'+N(grp.length)+(open?' • إنت هنا':'')+'</span></summary><div class="lvlist">'+inner+'</div></details>';
   }).join('');
   app.innerHTML='<div class="scr"><div class="topbar"><button class="back" id="bk">رجوع</button><div class="h">المستويات</div><div style="width:44px"></div></div>'+
     xpCardHtml(xp,0,'lvxpfill')+
-    '<div class="card" style="text-align:right"><b>🏅 سلّم المستويات ('+N(LVLS.length)+')</b><div class="lvlist">'+rows+'</div></div>'+
+    '<div class="card" style="text-align:right"><b>🏅 سلّم المستويات ('+N(LVLS.length)+')</b>'+rows+'</div>'+
     '<p class="hint">بتكسب خبرة من كل جولة: كل 10 نقاط = 1 XP. جولات المراجعة والأرشيف وجولات اللاعبين بنص الخبرة.</p></div>';
   var lf=document.getElementById('lvxpfill');
   if(lf){var lp=xi.pct;lf.style.width='0%';requestAnimationFrame(function(){lf.style.width=lp+'%'})}
