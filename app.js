@@ -780,6 +780,30 @@ function gradeFor(ratio){
   if(ratio>=0.3)return{g:'💪',m:'مش بطال... جرب تاني وهتتحسن'};
   return{g:'📖',m:'البداية صعبة، العب أكتر وهتتعلم'};
 }
+/* هدف بكرة: رقم شخصي بيتحقق منه — أو مفيش حاجة خالص لو اللاعب جديد */
+function goalCard(txt){
+  return '<div class="goal"><div class="goall">🎯 هدف بكرة</div><div class="goalt">'+txt+'</div></div>';
+}
+function goalHtml(g){
+  try{
+    var st=store.get('stats',{rounds:0,best:0,correct:0,total:0});
+    var cs=store.get('catStats',{});
+    /* (١) وسام قريب: قناص الدقة — دقة ٩٠٪ بعد ٥٠ إجابة */
+    if(st.total>0&&st.total<50&&st.correct/st.total>=0.8){
+      var rem=50-st.total;
+      if(rem<=10)return goalCard('فاضل '+N(rem)+' إجابة والوسام بتاعك — محتاج دقة ٩٠٪ في ٥٠ إجابة');
+    }
+    /* (٢) أضعف فئة اتلعبت كفاية: رقم حقيقي يقدر يعديه */
+    var weak=null;
+    for(var c in cs){var v=cs[c];if(v&&v.t>=10){var p=v.c/v.t;if(!weak||p<weak.p)weak={c:c,p:p,k:v.c,t:v.t}}}
+    if(weak&&weak.p<0.9)return goalCard('دقتك في '+esc(weak.c)+' '+N(weak.k)+' من '+N(weak.t)+' — تقدر تعديها بكرة؟');
+    /* (٣) رقم قياسي في فئة */
+    var bc=store.get('bestCat',{}),bk=null,bv=0;
+    for(var k in bc){if(bc.hasOwnProperty(k)&&bc[k]>bv){bv=bc[k];bk=k}}
+    if(bk&&bv>0)return goalCard('أفضل نتيجة ليك في '+esc(bk)+' '+N(bv)+' — تقدر تكسرها؟');
+    return '';
+  }catch(e){return ''}
+}
 function finish(){
   var g=G;G=null;
   if(g.mode==='tourney'){tourneyBetween(g);return}
@@ -886,6 +910,7 @@ function finish(){
     '<div class="resscore">'+g.score+'</div>'+
     '<div class="resmsg">'+gr.m+'</div>'+
     '<div class="stars">'+starsHtml+'</div>'+
+    (g.mode==='daily'?goalHtml(g):'')+
     xpCardHtml(xpAfter,xpGain,'rxpfill',{cls:'res'})+
     (xpLvlUp?'<div class="lvlup big">↑ وصلت المستوى <bdi>'+N(xpNow.lvl)+'</bdi> — '+esc(xpNow.name)+'</div>':'')+
     (isBest?'<p class="dailylock">رقم قياسي جديد ليك!</p>':'')+
