@@ -1,4 +1,4 @@
-var CACHE='tahaddi-almalumat-v65';
+var CACHE='tahaddi-almalumat-v66';
 const PREFIX = 'tahaddi-almalumat-';
 const LEGACY = ['tahaddi-v54'];
 function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }
