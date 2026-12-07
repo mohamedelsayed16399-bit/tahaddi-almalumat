@@ -1075,15 +1075,25 @@ function checkChallengeHash(){
   if(!location.hash||location.hash.indexOf('#u=')!==0)return false;
   var ch;
   try{ch=b64dec(location.hash.slice(3))}catch(e){return false}
+  var catName=(ch.c==='daily'?'التحدي اليومي':esc(ch.c));
   var cLbl=(ch.c==='daily'?'التحدي اليومي':'فئة "'+esc(ch.c)+'"');
-  var line=(ch.cc>0)
-    ? 'جاب <b style="color:var(--gold)">'+N(ch.cc)+'</b>'+(ch.t?' من '+N(ch.t):'')+' في '+cLbl+'<br>تفتكر تجيب أكتر؟ نفس الأسئلة بالظبط.'
-    : 'جاب <b style="color:var(--gold)">صفر</b> في '+cLbl+' 😅<br>جرّب إنت — نفس الأسئلة، وشوف تجيب كام.';
-  var intro='<div class="scr center"><div style="height:30px"></div><div class="grade">⚔️</div>'+
-  '<h2>'+esc(ch.n||'حد ما')+' بيتحداك!</h2>'+
+  var isZero=!(ch.cc>0);
+  var head,line,goLbl;
+  if(isZero){
+    head=esc(ch.n||'حد ما')+' جرّب '+catName+' وطلع صعب 😅';
+    line='تقدر تجيب أحسن من صفر؟<br>جرّب إنت — نفس الأسئلة.';
+    goLbl='🎯 جرّب إنت';
+  }else{
+    head=esc(ch.n||'حد ما')+' بيتحداك!';
+    line='جاب <b style="color:var(--gold)">'+N(ch.cc)+'</b>'+(ch.t?' من '+N(ch.t):'')+' في '+cLbl+'<br>تفتكر تجيب أكتر؟ نفس الأسئلة بالظبط.';
+    goLbl='⚔️ اقبل التحدي';
+  }
+  var intro='<div class="scr center" style="min-height:calc(100vh - 74px);display:flex;flex-direction:column;justify-content:center">'+
+  '<div class="grade">'+(isZero?'🎯':'⚔️')+'</div>'+
+  '<h2>'+head+'</h2>'+
   '<p class="hint">'+line+'</p>'+
-  '<button class="btn" id="go">⚔️ اقبل التحدي</button><div style="height:10px"></div>'+
-  '<button class="btn ghost" id="no">العب لوحدك الأول</button></div>';
+  '<button class="btn" id="go">'+goLbl+'</button><div style="height:10px"></div>'+
+  '<button class="btn ghost" id="no">العب لوحدك أوّل</button></div>';
   app.innerHTML=intro;
   document.getElementById('go').onclick=function(){
     SFX.click();
@@ -1143,7 +1153,7 @@ function shareResultImage(g,gr,total,acc){
   /* الرابط */
   ctx.fillStyle='#8f83c0';ctx.font='28px system-ui,Segoe UI,Arial';
   ctx.direction='ltr';
-  ctx.fillText(location.host+location.pathname,W/2,1128);
+  ctx.fillText(location.host+location.pathname,W/2,1052);
   cv.toBlob(function(blob){
     if(!blob){toast('تعذر إنشاء الصورة');return}
     var file=new File([blob],'tahaddi-result.jpg',{type:'image/jpeg'});
