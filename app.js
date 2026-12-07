@@ -301,6 +301,14 @@ function tasksHtml(){
 }
 
 /* ===== الشاشة الرئيسية ===== */
+function streakChip(daily,streak){
+  if(!(streak>0))return '';
+  var done=(daily.last===todayStr()&&daily.officialDone);
+  var hour=new Date().getHours();
+  if(done)return '<div class="card scc" style="text-align:center;padding:9px 12px"><b style="font-size:17px;color:var(--gold)">🔥 '+N(streak)+'</b><div class="hint" style="margin:0;font-size:12px">محفوظة النهارده — كمّلها بكرة</div></div>';
+  if(hour>=21)return '<div class="card scc" style="text-align:center;border:1px solid #fb5f7a66;padding:14px 12px"><b style="font-size:28px;color:#fb5f7a">🔥 '+N(streak)+'</b><div class="hint" style="margin:2px 0 0">سلسلتك في خطر — العب قبل ١٢ بالليل</div></div>';
+  return '<div class="card scc" style="text-align:center;padding:9px 12px"><b style="font-size:17px;color:var(--tx)">🔥 '+N(streak)+'</b><div class="hint" style="margin:0;font-size:12px">لسه مالعبتش النهارده</div></div>';
+}
 function home(){
   var st=store.get('stats',{rounds:0,best:0,correct:0,total:0});
   var daily=store.get('daily',{streak:0,last:''});
@@ -316,9 +324,7 @@ function home(){
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
     '<p class="sub">'+N((window.QCOUNT&&window.QCOUNT['الكل'])||window.QB.q.length)+' سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
-    (streak>0?('<div class="card" style="text-align:center;border:1px solid '+(daily.last===todayStr()&&daily.officialDone?'var(--line)':'#fb5f7a66')+'">'+
-      '<b style="font-size:28px;color:'+(daily.last===todayStr()&&daily.officialDone?'var(--gold)':'#fb5f7a')+'">🔥 '+N(streak)+'</b>'+
-      '<div class="hint" style="margin-top:2px">'+(daily.last===todayStr()&&daily.officialDone?'سلسلتك محفوظة النهارده — كمّلها بكرة':'سلسلتك في خطر — العب قبل ١٢ بالليل')+'</div></div>'):'')+
+    streakChip(daily,streak)+
     qotdHtml()+
     '<button class="btn startnow" id="startNow">ابدأ تحدي سريع</button>'+
     '<div style="height:4px"></div>'+
