@@ -425,7 +425,7 @@ function pickCat(flow){
   cats.forEach(function(c){
     var meta=CATS_META[c]||{e:'❓',d:''};
     var isMath=(c==='رياضيات');
-    var n=isMath?'':(c==='الكل'?QB.q.length:QB.q.filter(function(x){return x.c===c}).length);
+    var n=isMath?'':((window.QCOUNT&&window.QCOUNT[c])?window.QCOUNT[c]:(c==='الكل'?QB.q.length:QB.q.filter(function(x){return x.c===c}).length));
     var bcv=store.get('bestCat',{})[c];
     if(bcv)n+=' • أفضل: '+bcv;
     var mhtml='';
@@ -1073,6 +1073,7 @@ function shareChallenge(score,mode,g){
 }
 function checkChallengeHash(){
   if(!location.hash||location.hash.indexOf('#u=')!==0)return false;
+  if(window.__challengeFailed){history.replaceState(null,'',location.pathname);return false}
   var ch;
   try{ch=b64dec(location.hash.slice(3))}catch(e){return false}
   var catName=(ch.c==='daily'?'التحدي اليومي':esc(ch.c));
@@ -1107,7 +1108,7 @@ function checkChallengeHash(){
 /* ===== تشغيل ===== */
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstall=e;var b=document.getElementById('installBtn');if(b)b.style.display='block'});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
-if(!checkChallengeHash())home();
+(window.__ready||Promise.resolve()).then(function(){if(!checkChallengeHash())home()});
 /* ===== بطاقة نتيجة كصورة ===== */
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function shareResultImage(g,gr,total,acc){
