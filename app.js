@@ -1109,59 +1109,60 @@ function shareResultImage(g,gr,total,acc){
   grd.addColorStop(0,'#1b1145');grd.addColorStop(.6,'#2a1a5e');grd.addColorStop(1,'#120a30');
   ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
   /* توهج ذهبي */
-  var glow=ctx.createRadialGradient(W/2,300,50,W/2,300,420);
+  var glow=ctx.createRadialGradient(W/2,250,50,W/2,250,420);
   glow.addColorStop(0,'rgba(255,201,60,.35)');glow.addColorStop(1,'rgba(255,201,60,0)');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,W,800);
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,740);
   ctx.textAlign='center';ctx.direction='rtl';
   /* الكأس */
-  ctx.font='150px serif';ctx.fillText('🏆',W/2,290);
+  ctx.font='140px serif';ctx.fillText('🏆',W/2,246);
   /* اللاعب */
   var pname=store.get('name',''),pav=store.get('avatar','');
-  if(pname){ctx.fillStyle='#ffffff';ctx.font='bold 44px system-ui,Segoe UI,Arial';ctx.fillText((pav?pav+' ':'')+pname,W/2,372)}
+  if(pname){ctx.fillStyle='#ffffff';ctx.font='bold 42px system-ui,Segoe UI,Arial';ctx.fillText((pav?pav+' ':'')+pname,W/2,326)}
   /* العنوان */
-  ctx.fillStyle='#ffc93c';ctx.font='bold 64px system-ui,Segoe UI,Arial';
-  ctx.fillText('تحدي المعلومات',W/2,420);
-  /* النقاط */
-  ctx.fillStyle='#ffffff';ctx.font='bold 190px system-ui,Segoe UI,Arial';
-  ctx.fillText(N(g.score),W/2,640);
-  ctx.fillStyle='#b8aee0';ctx.font='34px system-ui,Segoe UI,Arial';
-  ctx.fillText('نقطة',W/2,700);
-  /* الفئة أو النمط */
-  var modeLbl={daily:'التحدي اليومي',weekly:'تحدي الأسبوع',marathon:'الماراثون',blitz:'بليتز ٦٠ ثانية',tourney:'البطولة',expert:'تحدي الخبراء 😈',zen:'تدريب هادئ',review:'مراجعة الأخطاء',archive:'تمرين أرشيف',pvp1:'لاعب وتحدي',pvp2:'لاعب وتحدي'}[g.mode];
-  ctx.fillStyle='#8f83c0';ctx.font='30px system-ui,Segoe UI,Arial';
-  ctx.fillText(modeLbl?modeLbl:('فئة: '+g.cat),W/2,748);
-  /* التقييم — حجم تلقائي حسب العرض */
+  ctx.fillStyle='#ffc93c';ctx.font='bold 56px system-ui,Segoe UI,Arial';
+  ctx.fillText('تحدي المعلومات',W/2,388);
+  /* الرقم الكبير: صح من إجمالي */
+  ctx.fillStyle='#ffffff';ctx.font='bold 128px system-ui,Segoe UI,Arial';
+  ctx.fillText(N(g.correct)+' من '+N(total),W/2,552);
+  /* الفئة */
+  var modeLbl={daily:'التحدي اليومي',weekly:'تحدي الأسبوع',marathon:'الماراثون',blitz:'بليتز ٦٠ ثانية',tourney:'البطولة',expert:'تحدي الخبراء',zen:'تدريب هادئ',review:'مراجعة الأخطاء',archive:'تمرين أرشيف',pvp1:'لاعب وتحدي',pvp2:'لاعب وتحدي'}[g.mode];
+  ctx.fillStyle='#b8aee0';ctx.font='36px system-ui,Segoe UI,Arial';
+  ctx.fillText('في '+(modeLbl?modeLbl:('فئة '+g.cat)),W/2,620);
+  /* التقييم: الإيموجي لوحده فوق الرسالة */
+  ctx.fillStyle='#ffffff';ctx.font='60px serif';
+  ctx.fillText(gr.g,W/2,712);
+  var msg=gr.m, fs=46;
+  do{ctx.font='bold '+fs+'px system-ui,Segoe UI,Arial';fs-=2}while(ctx.measureText(msg).width>W-160&&fs>22);
   ctx.fillStyle='#ffffff';
-  var msg=gr.g+' '+gr.m, fs=46;
-  do{ctx.font='bold '+fs+'px system-ui,Segoe UI,Arial';fs-=2}while(ctx.measureText(msg).width>W-120&&fs>22);
-  ctx.fillText(msg,W/2,800);
-  /* أطول سلسلة إن وُجدت */
-  if((g.maxStreak||0)>=3){ctx.fillStyle='#ffc93c';ctx.font='bold 34px system-ui,Segoe UI,Arial';ctx.fillText('🔗 أطول سلسلة: '+N(g.maxStreak)+' إجابات ورا بعض',W/2,845)}
+  ctx.fillText(msg,W/2,782);
+  /* أطول سلسلة — من غير إيموجي */
+  if((g.maxStreak||0)>=3){ctx.fillStyle='#ffc93c';ctx.font='bold 32px system-ui,Segoe UI,Arial';ctx.fillText('أطول سلسلة: '+N(g.maxStreak)+' إجابات ورا بعض',W/2,836)}
   /* شريط الإحصائيات */
   ctx.fillStyle='rgba(255,255,255,.08)';
-  roundRect(ctx,110,860,W-220,150,28);ctx.fill();
-  ctx.fillStyle='#ffc93c';ctx.font='bold 52px system-ui,Segoe UI,Arial';
-  ctx.fillText(N(g.correct)+' / '+N(total),W/2-160,955);
-  ctx.fillText(N(acc)+'٪',W/2+160,955);
-  ctx.fillStyle='#b8aee0';ctx.font='28px system-ui,Segoe UI,Arial';
-  ctx.fillText('إجابة صحيحة',W/2-160,995);
-  ctx.fillText('نسبة الإصابة',W/2+160,995);
-  /* الرابط */
+  roundRect(ctx,110,868,W-220,132,26);ctx.fill();
+  ctx.fillStyle='#ffc93c';ctx.font='bold 64px system-ui,Segoe UI,Arial';
+  ctx.fillText(N(acc)+'٪',W/2,948);
+  ctx.fillStyle='#b8aee0';ctx.font='30px system-ui,Segoe UI,Arial';
+  ctx.fillText('نسبة الإصابة',W/2,986);
+  /* النقط: سطر صغير */
   ctx.fillStyle='#8f83c0';ctx.font='30px system-ui,Segoe UI,Arial';
+  ctx.fillText(N(g.score)+' نقطة',W/2,1058);
+  /* الرابط */
+  ctx.fillStyle='#8f83c0';ctx.font='28px system-ui,Segoe UI,Arial';
   ctx.direction='ltr';
-  ctx.fillText(location.host+location.pathname,W/2,1120);
+  ctx.fillText(location.host+location.pathname,W/2,1128);
   cv.toBlob(function(blob){
     if(!blob){toast('تعذر إنشاء الصورة');return}
-    var file=new File([blob],'tahaddi-result.png',{type:'image/png'});
+    var file=new File([blob],'tahaddi-result.jpg',{type:'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       navigator.share({files:[file],title:'نتيجتي في تحدي المعلومات'}).catch(function(){});
     }else{
       var a=document.createElement('a');
-      a.href=URL.createObjectURL(blob);a.download='tahaddi-result.png';
+      a.href=URL.createObjectURL(blob);a.download='tahaddi-result.jpg';
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
       toast('✅ نزلت الصورة — شاركها مع أصحابك');
     }
-  },'image/png');
+  },'image/jpeg',0.85);
 }
 })();
