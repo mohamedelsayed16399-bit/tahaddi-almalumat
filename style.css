@@ -244,3 +244,7 @@ html.light .lvrow.on .lvcirc.sm{background:#9a5b00;color:#fff}
   .qotd-q{font-size:15px;margin-bottom:8px}
   .startnow{margin:0 0 8px}
 }
+
+/* أهداف اللمس: مفيش زرار تفاعلي أقل من 44px (طول وعرض) */
+.btn{min-height:44px}
+button.pill{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
