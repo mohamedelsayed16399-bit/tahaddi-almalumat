@@ -791,7 +791,7 @@ function goalHtml(g){
     /* (١) وسام قريب: قناص الدقة — دقة ٩٠٪ بعد ٥٠ إجابة */
     if(st.total>0&&st.total<50&&st.correct/st.total>=0.8){
       var rem=50-st.total;
-      if(rem<=10)return goalCard('فاضل '+N(rem)+' إجابة والوسام بتاعك — محتاج دقة ٩٠٪ في ٥٠ إجابة');
+      if(rem<=10)return goalCard('فاضل '+N(rem)+' إجابة والوسام بتاعك — محتاج دقة '+N(90)+'٪ في '+N(50)+' إجابة');
     }
     /* (٢) أضعف فئة اتلعبت كفاية: رقم حقيقي يقدر يعديه */
     var weak=null;
