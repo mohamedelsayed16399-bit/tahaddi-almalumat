@@ -77,7 +77,7 @@ function xpCardHtml(xp,gain,fillId,opt){
    '<div class="xpi"><span class="lvcirc">'+N(xi.lvl)+'</span></div>'+
    '<div class="xpmain"><div class="xptop"><b>المستوى '+N(xi.lvl)+' من '+N(LVLS.length)+'</b><span>'+esc(xi.name)+'</span>'+(gain?'<em class="xgain">+'+N(gain)+' XP</em>':'')+'</div>'+
    '<div class="xpbar"><i id="'+fillId+'"></i></div>'+
-   '<div class="xpb"><span>'+(xi.next?'باقي '+N(xi.toNext)+' XP للمستوى '+N(xi.lvl+1):'وصلت أعلى مستوى 👑')+'</span><span>'+(xi.pct===0?'صفر٪':N(xi.pct)+'٪')+'</span></div></div></'+tag+'>';
+   '<div class="xpb"><span>'+(xi.next?'باقي '+N(xi.toNext)+' XP للمستوى '+N(xi.lvl+1):'وصلت أعلى مستوى 👑')+'</span><span>'+(xi.pct>0?N(xi.pct)+'٪':'')+'</span></div></div></'+tag+'>';
 }
 
 /* ===== الأوسمة ===== */
@@ -315,17 +315,18 @@ function home(){
     '<div class="topspace"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
-    '<p class="sub">'+(Math.floor(window.QB.q.length/100)*100)+'+ سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
+    '<p class="sub">'+N(window.QB.q.length)+' سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
     qotdHtml()+
     '<button class="btn startnow" id="startNow">ابدأ تحدي سريع</button>'+
     '<div style="height:4px"></div>'+
+    (st.rounds>0?
     '<div class="stats">'+
       '<div class="stat"><b>'+st.best+'</b><small>أفضل نتيجة</small></div>'+
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
       '<div class="stat"><b>'+N(st.total?Math.round(st.correct/st.total*100):0)+'٪</b><small>نسبة الإصابة</small></div>'+
-    '</div>'+
+    '</div>'
+    :'<p class="firstrun">جاوب سؤال اليوم واكسب نقاط، وحافظ على سلسلتك</p>')+
     xpCardHtml(store.get('xp',0),0,'hxpfill',{tag:'button',id:'xpBtn'})+
-    (store.get('welcomed',false)?'':'<div class="card welc"><b>👋 أهلا بيك في تحدي المعلومات!</b><p class="hint" style="margin:8px 0 10px">جاوب صح واكسب نقاط، حافظ على سلسلتك اليومية 🔥، وتحدّى أصحابك برابط من غير ما يحمّلوا حاجة. اللعبة كلها مجانية وبتشتغل من غير نت بعد أول تحميل.</p><button class="btn sm" id="welcGo">يلا نلعب 🔥</button></div>')+
     tasksHtml()+
     '<div class="modes">'+
       '<button class="mode" data-m="quick"><b>⚡</b><h3>تحدي سريع</h3><p>أسئلة بفئة وعدد تختارهما والوقت يجري</p></button>'+
@@ -387,7 +388,7 @@ function home(){
   }
   document.getElementById('shareAppBtn').onclick=function(){
     SFX.click();
-    var txt='🏆 تحدي المعلومات: '+(Math.floor(window.QB.q.length/100)*100)+'+ سؤال في '+Object.keys(CATS_META).length+' فئة + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
+    var txt='🏆 تحدي المعلومات: '+N(window.QB.q.length)+' سؤال في '+Object.keys(CATS_META).length+' فئة + تحدي يومي + ماراثون. العب وتحداني! '+location.origin+location.pathname;
     if(navigator.share){navigator.share({title:'تحدي المعلومات',text:txt,url:location.origin+location.pathname}).catch(function(){})}
     else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast('✅ اتنسخ! ابعته لأصحابك')})}
   };
