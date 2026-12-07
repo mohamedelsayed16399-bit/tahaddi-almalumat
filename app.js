@@ -315,7 +315,10 @@ function home(){
     '<div class="topspace"></div>'+
     '<div class="logo">🏆</div>'+
     '<h1 class="title">تحدي المعلومات</h1>'+
-    '<p class="sub">'+N(window.QB.q.length)+' سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
+    '<p class="sub">'+N((window.QCOUNT&&window.QCOUNT['الكل'])||window.QB.q.length)+' سؤال • تحدٍ يومي • نافس أصدقاءك برابط</p>'+
+    (streak>0?('<div class="card" style="text-align:center;border:1px solid '+(daily.last===todayStr()&&daily.officialDone?'var(--line)':'#fb5f7a66')+'">'+
+      '<b style="font-size:28px;color:'+(daily.last===todayStr()&&daily.officialDone?'var(--gold)':'#fb5f7a')+'">🔥 '+N(streak)+'</b>'+
+      '<div class="hint" style="margin-top:2px">'+(daily.last===todayStr()&&daily.officialDone?'سلسلتك محفوظة النهارده — كمّلها بكرة':'سلسلتك في خطر — العب قبل ١٢ بالليل')+'</div></div>'):'')+
     qotdHtml()+
     '<button class="btn startnow" id="startNow">ابدأ تحدي سريع</button>'+
     '<div style="height:4px"></div>'+
@@ -1054,7 +1057,7 @@ function shareChallenge(score,mode,g){
   var name=store.get('name','')||prompt('اكتب اسمك عشان يظهر في التحدي:')||'متحدٍ مجهول';
   store.set('name',name);
   var seed=(g&&g.seed!=null)?g.seed:Date.now();
-  var cat=(g&&g.cat)?g.cat:(mode==='daily'?'daily':'الكل');
+  var cat=(mode==='daily')?'daily':((g&&g.cat)?g.cat:'الكل');
   var cc=(g&&g.correct)||0, tt=(g&&g.qs)?g.qs.length:((g&&g.correct!=null&&g.wrong!=null)?(g.correct+g.wrong):0);
   var payload={s:seed,c:cat,sc:score,cc:cc,t:tt,n:name};
   var url=location.origin+location.pathname+'#u='+b64enc(payload);
