@@ -38,6 +38,48 @@ var SFX={
 };
 function vibrate(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 
+/* ===== المستويات والخبرة ===== */
+var LVLS=[
+  {n:'مبتدئ',e:'🌱',x:0},
+  {n:'متعلّم',e:'📗',x:250},
+  {n:'باحث',e:'🔎',x:600},
+  {n:'قارئ نهم',e:'📚',x:1100},
+  {n:'خبير صغير',e:'🎓',x:1800},
+  {n:'عقل نشيط',e:'🧠',x:2700},
+  {n:'موسوعة صغيرة',e:'🗺️',x:3800},
+  {n:'محترف',e:'🏅',x:5200},
+  {n:'سريع البديهة',e:'⚡',x:6800},
+  {n:'منجم معلومات',e:'💎',x:8700},
+  {n:'كبير العارفين',e:'🧭',x:11000},
+  {n:'أسطورة صاعدة',e:'🚀',x:13600},
+  {n:'نجم المعرفة',e:'🌟',x:16600},
+  {n:'عبقري',e:'🔥',x:20000},
+  {n:'حكيم',e:'🧙',x:24000},
+  {n:'أسطورة التحدي',e:'🏆',x:28500},
+  {n:'موسوعة حية',e:'🌌',x:34000},
+  {n:'حارس المعرفة',e:'🛡️',x:40000},
+  {n:'عبقري خارق',e:'💠',x:47000},
+  {n:'إمبراطور المعلومات',e:'🏛️',x:55000}
+];
+function xpInfo(xp){
+  xp=xp||0;var lvl=1,i;
+  for(i=0;i<LVLS.length;i++){if(xp>=LVLS[i].x)lvl=i+1}
+  var cur=LVLS[lvl-1],nxt=LVLS[lvl]||null;
+  var base=cur.x,top=nxt?nxt.x:cur.x;
+  var pct=nxt?Math.max(0,Math.min(100,Math.round((xp-base)/(top-base)*100))):100;
+  return {lvl:lvl,name:cur.n,icon:cur.e,next:nxt,pct:pct,curXp:Math.max(0,xp-base),need:nxt?(top-base):Math.max(1,xp-base),toNext:nxt?(top-xp):0};
+}
+function xpCardHtml(xp,gain,fillId,opt){
+  opt=opt||{};
+  var xi=xpInfo(xp);
+  var tag=opt.tag||'div',idAttr=opt.id?' id="'+opt.id+'"':'',cls=opt.cls?' '+opt.cls:'';
+  return '<'+tag+' class="xpcard'+cls+'"'+idAttr+'>'+
+   '<div class="xpi">'+xi.icon+'</div>'+
+   '<div class="xpmain"><div class="xptop"><b>المستوى '+N(xi.lvl)+'</b><span>'+esc(xi.name)+'</span>'+(gain?'<em class="xgain">+'+N(gain)+' XP</em>':'')+'</div>'+
+   '<div class="xpbar"><i id="'+fillId+'"></i></div>'+
+   '<div class="xpb"><span>'+(xi.next?'باقي '+N(xi.toNext)+' XP للمستوى '+N(xi.lvl+1):'وصلت أعلى مستوى 👑')+'</span><span>'+N(xi.pct)+'٪</span></div></div></'+tag+'>';
+}
+
 /* ===== الأوسمة ===== */
 var BADGES=[
   {id:'first',e:'🎯',n:'الانطلاقة',d:'العب أول جولة',f:function(s){return s.st.rounds>=1}},
@@ -59,12 +101,15 @@ var BADGES=[
   {id:'r100',e:'💎',n:'المئوية',d:'العب 100 جولة',f:function(s){return s.st.rounds>=100}},
   {id:'blitz15',e:'⚡',n:'أسرع من البرق',d:'15 إجابة صح في جولة بليتز واحدة',f:function(s){return s.blitz15}},
   {id:'expert2k',e:'😈',n:'عبقري الخبراء',d:'سجل 2000 نقطة في تحدي الخبراء',f:function(s){return s.expert2k}},
-  {id:'streak10',e:'🔗',n:'سلسلة ذهبية',d:'10 إجابات صح ورا بعض في جولة واحدة',f:function(s){return s.streak10flag}}
+  {id:'streak10',e:'🔗',n:'سلسلة ذهبية',d:'10 إجابات صح ورا بعض في جولة واحدة',f:function(s){return s.streak10flag}},
+  {id:'lv5',e:'🎖️',n:'خمس مستويات',d:'اوصل للمستوى 5',f:function(s){return xpInfo(s.xp).lvl>=5}},
+  {id:'lv10',e:'💠',n:'عشر مستويات',d:'اوصل للمستوى 10',f:function(s){return xpInfo(s.xp).lvl>=10}},
+  {id:'lv15',e:'🧙',n:'حكيم المعرفة',d:'اوصل للمستوى 15',f:function(s){return xpInfo(s.xp).lvl>=15}}
 ];
 function checkBadges(){
   var st=store.get('stats',{rounds:0,best:0});
   var fl=store.get('flags',{});
-  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer,qotdStreak:(store.get('qotd',{}).streak||0),puzzCorrect:(store.get('catStats',{})['ألغاز وذكاء']||{c:0}).c,blitz15:!!fl.blitz15,expert2k:!!fl.expert2k,streak10flag:!!fl.streak10};
+  var ctx={st:st,daily:store.get('daily',{streak:0}),perfect:!!fl.perfect,marathon20:!!fl.marathon20,tourney:!!fl.tourney,weekly:!!fl.weekly,cats:Object.keys(store.get('catStats',{})).length,shares:store.get('shares',0),reviewer:!!fl.reviewer,qotdStreak:(store.get('qotd',{}).streak||0),puzzCorrect:(store.get('catStats',{})['ألغاز وذكاء']||{c:0}).c,blitz15:!!fl.blitz15,expert2k:!!fl.expert2k,streak10flag:!!fl.streak10,xp:store.get('xp',0)};
   var un=store.get('badges',{});var changed=false;
   BADGES.forEach(function(b){
     if(!un[b.id]&&b.f(ctx)){un[b.id]=Date.now();changed=true;toast('🏅 وسام جديد: '+b.n+'!');SFX.streak()}
@@ -148,6 +193,25 @@ function startReview(){
   if(!qs.length){toast('مفيش أخطاء مسجلة — برافو عليك! 👏');return}
   qs=E.shuffle(qs.slice(),E.mulberry32(Date.now())).slice(0,20);
   startGame({mode:'review',cat:'الكل',qs:qs,seed:Date.now()});
+}
+
+/* ===== سلّم المستويات ===== */
+function levelsScreen(){
+  var xp=store.get('xp',0),xi=xpInfo(xp);
+  var rows=LVLS.map(function(l,i){
+    var n=i+1,on=xp>=l.x,cur=n===xi.lvl;
+    return '<div class="lvrow'+(on?' on':'')+(cur?' cur':'')+'">'+
+      '<div class="lvn">'+l.e+'</div>'+
+      '<div class="lvt"><b>المستوى '+N(n)+' • '+esc(l.n)+'</b><small>'+(on?'مفتوح ✅':('محتاج '+N(l.x)+' XP'))+'</small></div>'+
+      (cur?'<span class="lvnow">إنت هنا</span>':'')+'</div>';
+  }).join('');
+  app.innerHTML='<div class="scr"><div class="topbar"><button class="back" id="bk">رجوع</button><div class="h">المستويات</div><div style="width:44px"></div></div>'+
+    xpCardHtml(xp,0,'lvxpfill')+
+    '<div class="card" style="text-align:right"><b>🏅 سلّم المستويات ('+N(LVLS.length)+')</b><div class="lvlist">'+rows+'</div></div>'+
+    '<p class="hint">بتكسب خبرة من كل جولة: كل 10 نقاط = 1 XP. جولات المراجعة والأرشيف وجولات اللاعبين بنص الخبرة.</p></div>';
+  var lf=document.getElementById('lvxpfill');
+  if(lf){var lp=xi.pct;lf.style.width='0%';requestAnimationFrame(function(){lf.style.width=lp+'%'})}
+  document.getElementById('bk').onclick=function(){SFX.click();home()};
 }
 
 /* ===== سؤال اليوم ===== */
@@ -249,6 +313,7 @@ function home(){
       '<div class="stat"><b>'+st.rounds+'</b><small>جولة لعبتها</small></div>'+
       '<div class="stat"><b>'+(st.total?Math.round(st.correct/st.total*100):0)+'٪</b><small>نسبة الإصابة</small></div>'+
     '</div>'+
+    xpCardHtml(store.get('xp',0),0,'hxpfill',{tag:'button',id:'xpBtn'})+
     (store.get('welcomed',false)?'':'<div class="card welc"><b>👋 أهلا بيك في تحدي المعلومات!</b><p class="hint" style="margin:8px 0 10px">جاوب صح واكسب نقاط، حافظ على سلسلتك اليومية 🔥، وتحدّى أصحابك برابط من غير ما يحمّلوا حاجة. اللعبة كلها مجانية وبتشتغل من غير نت بعد أول تحميل.</p><button class="btn sm" id="welcGo">يلا نلعب 🔥</button></div>')+
     qotdHtml()+
     tasksHtml()+
@@ -276,6 +341,8 @@ function home(){
     '<p class="hint" style="margin-top:14px">كل إجابة صحيحة = 100 نقطة + بونص السرعة + بونص السلسلة.<br>العب التحدي اليومي كل يوم عشان سلسلتك ما تتقطعش 🔥</p>'+
     '<p class="foot">تحدي المعلومات • تعمل بدون إنترنت بعد أول تحميل</p>'+
   '</div>';
+  var hxp=document.getElementById('hxpfill');
+  if(hxp){var hp=xpInfo(store.get('xp',0)).pct;hxp.style.width='0%';requestAnimationFrame(function(){hxp.style.width=hp+'%'})}
   document.querySelectorAll('.mode').forEach(function(b){
     b.onclick=function(){SFX.click();
       var m=b.dataset.m;
@@ -298,6 +365,7 @@ function home(){
   document.getElementById('warchBtn').onclick=function(){SFX.click();weeklyArchive()};
   document.getElementById('badgeBtn').onclick=function(){SFX.click();badgesScreen()};
   document.getElementById('meBtn').onclick=function(){SFX.click();meScreen()};
+  var xb=document.getElementById('xpBtn');if(xb)xb.onclick=function(){SFX.click();levelsScreen()};
   var wb=document.getElementById('wrongBtn');if(wb)wb.onclick=function(){SFX.click();startReview()};
   checkBadges();
   var tsAll=dailyTasks().every(function(t){return t.ok});
@@ -706,6 +774,14 @@ function finish(){
   hist.push({s:g.score,c:g.correct,t:total,m:g.mode,d:Date.now()});
   if(hist.length>20)hist=hist.slice(-20);
   store.set('hist',hist);
+  /* الخبرة والمستويات */
+  var xpBefore=store.get('xp',0);
+  var xpGain=Math.max(0,Math.round(g.score/10));
+  if(g.mode==='review'||g.mode==='archive'||g.mode==='pvp1'||g.mode==='pvp2')xpGain=Math.round(xpGain*0.5);
+  var xpAfter=xpBefore+xpGain;
+  store.set('xp',xpAfter);
+  var xpLvlUp=xpInfo(xpAfter).lvl>xpInfo(xpBefore).lvl;
+  var xpNow=xpInfo(xpAfter);
   var fl=store.get('flags',{});
   if(g.answers.length>=10&&g.correct===g.answers.length)fl.perfect=true;
   if(g.mode==='marathon'&&g.correct>=20)fl.marathon20=true;
@@ -787,6 +863,8 @@ function finish(){
     '<div class="resscore">'+g.score+'</div>'+
     '<div class="resmsg">'+gr.m+'</div>'+
     '<div class="stars">'+starsHtml+'</div>'+
+    xpCardHtml(xpAfter,xpGain,'rxpfill',{cls:'res'})+
+    (xpLvlUp?'<div class="lvlup big">⬆️ وصلت المستوى '+N(xpNow.lvl)+' — '+xpNow.icon+' '+esc(xpNow.name)+'!</div>':'')+
     (isBest?'<p class="dailylock">🎉 رقم قياسي جديد ليك!</p>':'')+
     (catRecord?'<p class="dailylock">🏅 أعلى نتيجة ليك في "'+esc(g.cat)+'" لحد دلوقتي!</p>':'')+
     lvlUps.map(function(u){return '<p class="lvlup">⬆️ مستواك في "'+esc(u.c)+'" اترقى لـ '+u.m.e+' '+u.m.n+'!</p>'}).join('')+
@@ -805,6 +883,9 @@ function finish(){
      (g.mode!=='review'&&wrongsArr.length?'<div style="height:9px"></div><button class="btn ghost" id="wr">📝 راجع أخطاءك ('+wrongsArr.length+')</button>':'')+
      '<div class="card" style="text-align:right"><b>📋 مراجعة إجاباتك</b><div class="review">'+review+'</div></div></div>';
   app.innerHTML=h;
+  var rf=document.getElementById('rxpfill');
+  if(rf){rf.style.width=(xpLvlUp?0:xpInfo(xpBefore).pct)+'%';requestAnimationFrame(function(){rf.style.width=xpNow.pct+'%'})}
+  if(xpLvlUp)setTimeout(function(){confetti(60);SFX.streak();vibrate([30,60,30])},420);
   if(g.ch)renderCompare(g);
   document.getElementById('share').onclick=function(){shareChallenge(g.score,g.mode==='daily'?'daily':'quick',g)};
   var rvb=document.getElementById('revenge');
@@ -866,7 +947,7 @@ function saveScore(g){
     var v=document.getElementById('nm').value.trim()||'لاعب مجهول';
     store.set('name',v);
     var lb=store.get('lb',[]);
-    lb.push({n:v,av:store.get('avatar','🧑'),s:g.score,m:g.mode==='daily'?'يومي':(g.mode==='marathon'?'ماراثون':g.mode==='archive'?'أرشيف':g.mode==='weekly'?'أسبوعي':g.mode==='expert'?'خبراء':'سريع'),d:todayStr()});
+    lb.push({n:v,av:store.get('avatar','🧑'),lv:xpInfo(store.get('xp',0)).lvl,s:g.score,m:g.mode==='daily'?'يومي':(g.mode==='marathon'?'ماراثون':g.mode==='archive'?'أرشيف':g.mode==='weekly'?'أسبوعي':g.mode==='expert'?'خبراء':'سريع'),d:todayStr()});
     lb.sort(function(a,b){return b.s-a.s});lb=lb.slice(0,50);
     store.set('lb',lb);
     toast('تمام! اتسجلت في اللوحة 👑');leaderboard();
@@ -942,7 +1023,7 @@ function leaderboard(){
   var rows=lb.length?'':'<p class="hint center">لسه مفيش نتائج... العب وسجّل أول نتيجة 👑</p>';
   var myName=store.get('name','');
   lb.slice(0,20).forEach(function(r,i){
-    rows+='<div class="lb-row'+(r.n===myName?' me':'')+'"><div class="rank">'+(i+1)+'</div><div class="nm">'+esc(r.av||'🧑')+' '+esc(r.n)+' <small>• '+esc(r.m)+' • '+esc(r.d)+'</small></div><div class="sc">'+r.s+'</div></div>';
+    rows+='<div class="lb-row'+(r.n===myName?' me':'')+'"><div class="rank">'+(i+1)+'</div><div class="nm">'+esc(r.av||'🧑')+' '+esc(r.n)+' <small>• '+esc(r.m)+' • '+esc(String(r.d||'').slice(5).replace('-','/'))+'</small>'+(r.lv?' <small class="lvb">• مستوى '+r.lv+'</small>':'')+'</div><div class="sc">'+r.s+'</div></div>';
   });
   app.innerHTML='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">👑 لوحة المتصدرين (على جهازك)</div></div>'+
   '<div class="card">'+rows+'</div>'+

@@ -176,3 +176,32 @@ button.pill{min-height:44px}
 
 .combo{position:fixed;bottom:9%;left:50%;transform:translateX(-50%);z-index:60;pointer-events:none;background:linear-gradient(90deg,#ffc93c,#ff9d3c);color:#2a1a00;font-weight:900;font-size:20px;padding:10px 20px;border-radius:99px;box-shadow:0 10px 30px #ff9d3c66;white-space:nowrap;animation:combo 1.4s ease-out forwards}
 @keyframes combo{0%{opacity:0;transform:translateX(-50%) scale(.5)}15%{opacity:1;transform:translateX(-50%) scale(1.15)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-24px)}}
+
+/* الجولة 54: الخبرة والمستويات */
+.xpcard{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:11px 14px;margin:10px 0;color:var(--tx);font:inherit;cursor:pointer;min-height:56px;box-shadow:0 8px 22px #00000033}
+.xpcard:active{transform:scale(.985)}
+.xpcard.res{cursor:default;box-shadow:none}
+.xpi{font-size:30px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 4px 10px #ffc93c44)}
+.xpmain{flex:1;min-width:0}
+.xptop{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+.xptop b{font-size:15px;color:var(--gold);font-weight:900}
+.xptop span{color:var(--mu);font-weight:700;font-size:12.5px}
+.xptop .xgain{margin-inline-start:auto;font-style:normal;font-weight:900;color:var(--ok);font-size:13px;background:#34d3991a;border:1px solid #34d39944;padding:2px 8px;border-radius:99px}
+.xpbar{height:10px;border-radius:99px;background:#ffffff14;overflow:hidden;margin:7px 0 5px;border:1px solid var(--line)}
+.xpbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),#ff9d3c);box-shadow:0 0 12px #ffc93c66;transition:width .9s cubic-bezier(.2,.9,.2,1)}
+.xpb{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mu)}
+.lvlist{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:52vh;overflow:auto}
+.lvrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#ffffff06;border:1px solid var(--line);opacity:.5;min-height:44px}
+.lvrow.on{opacity:1}
+.lvrow.cur{background:linear-gradient(90deg,#ffd16626,#ffd1660d);border-color:#ffd16666}
+.lvn{font-size:22px;line-height:1;flex:0 0 auto}
+.lvt{flex:1;text-align:right;font-size:13px;min-width:0}
+.lvt b{display:block;font-size:13.5px;font-weight:800}
+.lvt small{color:var(--mu);font-size:11px}
+.lvnow{font-size:10.5px;font-weight:900;color:var(--card);background:var(--gold);padding:3px 8px;border-radius:99px;white-space:nowrap}
+.lvlup.big{font-size:16px}
+html.light .xpbar{background:#4336a51a}
+html.light .lvnow{color:#fff;background:#9a5b00}
+html.light .xptop .xgain{background:#0f8a5f1a;border-color:#0f8a5f44}
+
+.lvb{color:var(--gold);font-weight:800}
