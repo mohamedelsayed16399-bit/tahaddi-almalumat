@@ -424,16 +424,17 @@ function pickCat(flow){
   var h='<div class="scr"><div class="topbar"><button class="back" id="bk">→ رجوع</button><div class="h">'+(flow==='friends'?'اختر فئة التحدي اللي هتبعتها':'اختر الفئة')+'</div></div><div class="cats">';
   cats.forEach(function(c){
     var meta=CATS_META[c]||{e:'❓',d:''};
-    var n=(c==='رياضيات')?'∞':(c==='الكل'?QB.q.length:QB.q.filter(function(x){return x.c===c}).length);
+    var isMath=(c==='رياضيات');
+    var n=isMath?'':(c==='الكل'?QB.q.length:QB.q.filter(function(x){return x.c===c}).length);
     var bcv=store.get('bestCat',{})[c];
     if(bcv)n+=' • أفضل: '+bcv;
     var mhtml='';
     if(c!=='الكل'&&cs[c]&&cs[c].c>0){
       var m=mastery(cs[c].c);
       var mtxt=m.next?(N(m.correct)+'/'+N(m.next.at)):'';
-      mhtml='<div class="mrow"><span class="mchip">'+m.e+' '+m.n+(mtxt?' '+mtxt:'')+'</span><div class="mbar"><div style="width:'+m.pct+'%"></div></div></div>';
+      mhtml='<div class="mrow"><span class="mchip'+(mtxt?'':' nocount')+'">'+m.e+' <span class="mlvl">'+m.n+'</span>'+(mtxt?' '+mtxt:'')+'</span><div class="mbar"><div style="width:'+m.pct+'%"></div></div></div>';
     }
-    h+='<button class="cat" data-c="'+esc(c)+'"><b>'+meta.e+'</b><div><span>'+esc(c)+'</span><small>'+n+' سؤال</small></div>'+mhtml+'</button>';
+    h+='<button class="cat" data-c="'+esc(c)+'"><b>'+meta.e+'</b><div><span>'+esc(c)+'</span><small>'+(isMath?'أسئلة تتولّد':n+' سؤال')+'</small></div>'+mhtml+'</button>';
   });
   h+='</div><div class="card" style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">عدد الأسئلة:</b><div id="cntChips" style="display:flex;gap:6px"></div></div>'+
   '<div class="card" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14px">المستوى:</b><div id="difChips" style="display:flex;gap:6px"></div><small class="hint" style="margin:0">لو الفئة فيها أسئلة قليلة بالمستوى ده، الجولة هتبقى أقصر</small></div></div>';
