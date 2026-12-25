@@ -1,4 +1,4 @@
-var CACHE='tahaddi-almalumat-v84';
+var CACHE='tahaddi-almalumat-v85';
 const PREFIX = 'tahaddi-almalumat-';
 const LEGACY = ['tahaddi-v54'];
 function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }
@@ -12,6 +12,6 @@ self.addEventListener('fetch',function(e){
     return fetch(e.request).then(function(res){
       if(res&&res.status===200){var cl=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cl)})}
       return res;
-    }).catch(function(){return caches.match('./index.html')});
+    }).catch(function(){return e.request.mode==='navigate'?caches.match('./index.html'):new Response('offline',{status:504,headers:{'Content-Type':'text/plain; charset=utf-8'}})});
   }));
 });
